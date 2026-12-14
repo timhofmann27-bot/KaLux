@@ -1,0 +1,21 @@
+<p>Hexdeck macht dein Handy zum tragbaren Pentest-Rechner. Die App startet Kali Linux ohne Root (über proot) in einer eigenen, für das Handy gebauten Oberfläche.</p>
+
+<p><b>Funktionen</b></p>
+<ul>
+<li>Einrichtung mit einem Tipp: lädt ein schlankes Kali-Linux-Rootfs (etwa 150 MB) direkt von kali.download</li>
+<li>Terminal mit Tabs, Zusatztasten und Textauswahl</li>
+<li>Paket-Sammlungen: die gängigsten Tools, das Standardpaket oder alles – dazu apt für alles Weitere</li>
+<li>Desktop für grafische Linux-Programme, mit Touch- und Trackpad-Modus</li>
+<li>Tool-Hilfe mit fertigen Beispielbefehlen</li>
+<li>Sicherheitsknopf: beendet alle Sitzungen, verschließt den Tresor, löscht Befehlsverläufe und Zwischenablage</li>
+<li>Statusleiste mit VPN/Tailscale und den Ports, die auf dem Handy lauschen</li>
+<li>Verschlüsselter Tresor-Ordner mit PIN (Google Tink, Android-Schlüsselspeicher)</li>
+<li>Auf Wunsch als Startbildschirm (Launcher) nutzbar</li>
+</ul>
+
+<p><b>Bitte beachten</b></p>
+<ul>
+<li>Kali Linux und alle Tools, die du nachinstallierst, kommen von den Kali-Servern, nicht aus diesem Store, und werden von ihm nicht geprüft.</li>
+<li>Teste nur Geräte und Netze, die dir gehören oder für die du eine ausdrückliche Erlaubnis hast.</li>
+<li>Hexdeck ist ein inoffizielles Projekt und steht in keiner Verbindung zu OffSec. Kali Linux™ ist eine Marke von OffSec.</li>
+</ul>

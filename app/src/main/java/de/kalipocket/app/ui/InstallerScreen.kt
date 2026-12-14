@@ -53,6 +53,12 @@ fun InstallerScreen(vm: AppViewModel) {
                 "Tools installierst du später per Knopf nach.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Text(
+            "Kali kommt direkt vom Kali-Server (kali.download), nicht aus dem App-Store. " +
+                "Die Programme darin und alles, was du später nachinstallierst, hat der Store " +
+                "nicht geprüft. Der Download startet erst, wenn du auf „Kali installieren“ tippst.",
+            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

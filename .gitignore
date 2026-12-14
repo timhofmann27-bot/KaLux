@@ -8,3 +8,8 @@ local.properties
 app/src/main/jniLibs/
 # lokale Claude-Code-Einstellungen
 .claude/settings.local.json
+
+# Eigener Signaturschlüssel, nie committen
+keystore.properties
+*.jks
+*.keystore

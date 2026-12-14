@@ -1,0 +1,21 @@
+<p>Hexdeck turns your phone into a portable penetration-testing workstation. It runs Kali Linux without root (via proot) inside its own phone-friendly interface.</p>
+
+<p><b>Features</b></p>
+<ul>
+<li>One-tap setup: downloads a minimal Kali Linux rootfs (about 150 MB) directly from kali.download</li>
+<li>Terminal with tabs, extra keys and text selection</li>
+<li>Package collections: the most common tools, the standard set or everything – plus apt for anything else</li>
+<li>Desktop for graphical Linux programs, with touch and trackpad modes</li>
+<li>Tool help with ready-made example commands</li>
+<li>Safety button: ends all sessions, locks the vault, wipes shell histories and the clipboard</li>
+<li>Status bar showing VPN/Tailscale and which ports are listening on the phone</li>
+<li>Encrypted vault folder protected by a PIN (Google Tink, Android Keystore)</li>
+<li>Optional home-screen (launcher) mode</li>
+</ul>
+
+<p><b>Please note</b></p>
+<ul>
+<li>Kali Linux and all tools you install later are downloaded from the Kali servers, not from this store, and are not reviewed by it.</li>
+<li>Only test devices and networks you own or have explicit permission to test.</li>
+<li>Hexdeck is an unofficial project and is not affiliated with or endorsed by OffSec. Kali Linux™ is a trademark of OffSec.</li>
+</ul>
