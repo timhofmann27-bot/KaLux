@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,7 @@ fun SecurityStatusBar(modifier: Modifier = Modifier) {
     val good = MaterialTheme.colorScheme.secondary
     val warn = Color(0xFFFFB547)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    LaunchedEffect(Unit) { vm.autoScanLoop() }
 
     Column(modifier.fillMaxWidth()) {
         Row(
@@ -98,7 +100,8 @@ fun SecurityStatusBar(modifier: Modifier = Modifier) {
                     Text(
                         "Geprüft um ${SimpleDateFormat("HH:mm", Locale.GERMANY).format(Date(ports.checkedAt))}" +
                             (if (ports.thorough) ", alle Ports" else ", häufige Ports") +
-                            ". Zeigt alle Dienste auf dem Handy, auch von anderen Apps.",
+                            ". Zeigt alle Dienste auf dem Handy, auch von anderen Apps." +
+                            (if (vm.autoPaused) " Automatik pausiert, solange im Terminal ein Programm läuft." else ""),
                         fontSize = 11.sp, color = muted,
                     )
                 }

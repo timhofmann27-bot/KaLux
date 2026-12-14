@@ -44,3 +44,13 @@ class StatusTest {
         assertEquals("Metasploit", OpenPort(4444, emptyList()).service)
     }
 }
+
+class ScanScheduleTest {
+    @Test fun `Automatik pausiert bei laufendem Terminal-Programm und wenn aus`() {
+        assertTrue(ScanSchedule.mayAutoScan(30, terminalProgramRunning = false))
+        assertFalse(ScanSchedule.mayAutoScan(30, terminalProgramRunning = true))
+        assertFalse(ScanSchedule.mayAutoScan(0, terminalProgramRunning = false))
+        assertEquals(30, ScanSchedule.DEFAULT)
+        assertEquals(listOf("Nur auf Tipp", "30 s", "1 min", "5 min"), ScanSchedule.OPTIONS.map(ScanSchedule::label))
+    }
+}

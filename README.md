@@ -59,7 +59,9 @@ Grafische Programme aus dem Terminal erscheinen ebenfalls auf dem Desktop, solan
 - **Statusleiste:** zeigt, ob Tailscale oder ein anderes VPN an ist, und auf Tipp, welche Ports auf dem Handy lauschen und ob sie
   über WLAN, Mobilfunk oder Tailscale erreichbar sind. Android verbietet Apps seit Version 10 das Lesen von `/proc/net`
   (darum zeigen `ss` und `netstat` in Kali nichts). Die App klopft deshalb kurz an die Ports an.
-  Das kann einen Listener beenden, der nur eine Verbindung annimmt (z. B. `nc -l`), deshalb nur auf Tipp.
+  Standard: alle 30 Sekunden, solange die Leiste sichtbar ist (einstellbar in den Einstellungen, auch „Nur auf Tipp“).
+  Die Probe kann einen Listener beenden, der nur eine Verbindung annimmt (z. B. `nc -l`). Deshalb pausiert die Automatik,
+  solange in einem Terminal ein Programm im Vordergrund läuft.
 - **Tresor:** ein verschlüsselter Ordner `/root/Tresor`, der sich nur mit einer PIN (mindestens 6 Ziffern) öffnet.
   Verschlüsselt mit Google Tink (HPKE mit X25519 und Streaming-AES-256-GCM). Der private Schlüssel ist mit der PIN (PBKDF2)
   und zusätzlich mit einem Schlüssel im Android-Schlüsselspeicher geschützt, eine kopierte Tresor-Datei lässt sich also

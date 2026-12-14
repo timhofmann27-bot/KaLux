@@ -36,6 +36,17 @@ class StatusMonitor(private val context: Context) {
     var scanning by mutableStateOf(false)
         private set
 
+    private val prefs = context.getSharedPreferences("status", Context.MODE_PRIVATE)
+
+    /** Abstand der automatischen Port-Prüfung in Sekunden, 0 = nur auf Tipp. */
+    var autoScanSeconds by mutableStateOf(prefs.getInt("autoScanSeconds", ScanSchedule.DEFAULT))
+        private set
+
+    fun setAutoScan(seconds: Int) {
+        autoScanSeconds = seconds
+        prefs.edit().putInt("autoScanSeconds", seconds).apply()
+    }
+
     init {
         // VPN-Wechsel sofort anzeigen. Rückruf kommt in einem Hintergrund-Thread.
         connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
