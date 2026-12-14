@@ -25,6 +25,7 @@ import de.kalipocket.app.ui.EdgeSidebarHost
 import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
 import de.kalipocket.app.ui.OnboardingScreen
+import de.kalipocket.app.ui.PackagesScreen
 import de.kalipocket.app.ui.SettingsScreen
 import de.kalipocket.app.ui.LauncherSidebar
 import de.kalipocket.app.ui.PanicButton
@@ -69,6 +70,7 @@ class MainActivity : ComponentActivity() {
                             Screen.Installer -> InstallerScreen(vm)
                             Screen.Terminal -> TerminalScreen(vm)
                             Screen.Desktop -> DesktopScreen(vm)
+                            Screen.Packages -> PackagesScreen(vm)
                             Screen.Tools -> ToolsScreen(vm)
                             Screen.Settings -> SettingsScreen(vm)
                             Screen.Apps -> AppDrawerScreen(vm)

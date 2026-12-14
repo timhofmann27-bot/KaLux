@@ -248,7 +248,10 @@ private fun AppMenu(vm: AppViewModel, onLaunch: (DesktopApp) -> Unit) {
     }
 }
 
-/** Tasten, die auf Handy-Tastaturen fehlen. "FENSTER" wechselt zwischen offenen Programmen. */
+/**
+ * Tasten, die auf Handy-Tastaturen fehlen. ↑ und ↓ stehen an derselben Stelle übereinander.
+ * "FENSTER" wechselt zwischen offenen Programmen.
+ */
 @Composable
 private fun DesktopKeys(view: DesktopView, desktop: DesktopManager) {
     Column(
@@ -271,10 +274,10 @@ private fun DesktopKeys(view: DesktopView, desktop: DesktopManager) {
                 val clip = view.context.getSystemService(ClipboardManager::class.java).primaryClip
                 if (clip != null && clip.itemCount > 0) view.sendText(clip.getItemAt(0).coerceToText(view.context))
             }
+            Key("↵", key, repeat = true) { view.sendKey(Keysyms.RETURN) }
             Key("←", key, repeat = true) { view.sendKey(Keysyms.LEFT) }
             Key("↓", key, repeat = true) { view.sendKey(Keysyms.DOWN) }
             Key("→", key, repeat = true) { view.sendKey(Keysyms.RIGHT) }
-            Key("↵", key, repeat = true) { view.sendKey(Keysyms.RETURN) }
         }
     }
 }

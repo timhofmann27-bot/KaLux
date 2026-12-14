@@ -128,7 +128,7 @@ fun HomeScreen(
     val more = buildList {
         add(Tile("Desktop", "Grafische Kali-Programme", KpIcons.Desktop) { vm.open(Screen.Desktop) })
         add(Tile("Tool-Hilfe", "Werkzeuge mit Beispielen", KpIcons.Guide) { vm.openTools(null) })
-        add(Tile("Pakete", "Tools nachinstallieren", KpIcons.Package) { vm.openTools(ToolCategory.Packages) })
+        add(Tile("Pakete", "Tools nachinstallieren", KpIcons.Package) { vm.open(Screen.Packages) })
         onOpenVault?.let { add(Tile("Tresor", "Geschützter Ordner", KpIcons.Shield, onClick = it)) }
         add(Tile("Einstellungen", "Akku, Hintergrund, Kali", KpIcons.Settings) { vm.open(Screen.Settings) })
     }

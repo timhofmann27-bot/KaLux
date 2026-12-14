@@ -6,9 +6,19 @@ import java.io.File
  * Terminal-Programme, die der Desktop auf Wunsch installiert und danach im Menü zeigt.
  * Sie kommen über npm, weil Kali dafür keine Pakete hat.
  */
-enum class TerminalApp(val label: String, val program: String, private val npmPackage: String, val info: String) {
+enum class TerminalApp(
+    val label: String,
+    val program: String,
+    private val npmPackage: String,
+    val info: String,
+    /** Mitinstallierte Pakete, deren Installationsskripte npm sonst bei jedem Mal als blockiert meldet. */
+    private val npmScripts: List<String> = emptyList(),
+) {
     OpenCode("OpenCode", "opencode", "@opencode/cli", "KI-Assistent zum Programmieren, etwa 500 MB"),
-    OpenClaw("OpenClaw", "openclaw", "openclaw", "KI-Agent mit vollem Zugriff auf dieses Kali, etwa 750 MB");
+    OpenClaw(
+        "OpenClaw", "openclaw", "openclaw", "KI-Agent mit vollem Zugriff auf dieses Kali, etwa 750 MB",
+        listOf("esbuild", "protobufjs", "@google/genai"),
+    );
 
     fun isInstalled(rootfs: File) = hasProgram(rootfs, program)
 
@@ -32,7 +42,8 @@ enum class TerminalApp(val label: String, val program: String, private val npmPa
                 // npm führt Installationsskripte nur nach Freigabe aus, OpenCode startet ohne sie nicht.
                 if (apps.isNotEmpty()) {
                     val names = apps.map { it.npmPackage }
-                    append(" && npm install -g --allow-scripts=${names.joinToString(",")} ${names.joinToString(" ")}")
+                    val scripts = names + apps.flatMap { it.npmScripts }
+                    append(" && npm install -g --allow-scripts=${scripts.joinToString(",")} ${names.joinToString(" ")}")
                 }
             }
         }

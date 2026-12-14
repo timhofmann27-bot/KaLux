@@ -35,6 +35,12 @@ Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien f�
 2. **Terminal** öffnen → `cat /etc/os-release` sollte *Kali GNU/Linux Rolling* zeigen.
 3. `apt update` testen, danach z. B. `apt install -y nmap` und `nmap --version`.
 
+## Pakete
+
+**Pakete** zeigt vorne drei fertige Sammlungen: gängigste Tools, Standardpaket und alles.
+Darunter führt **Erweiterte Einstellungen** zu apt und den einzelnen Tools.
+So ist die App grundsätzlich aufgebaut: vorne das Standardvorgehen, alles Weitere unter „Erweitert“.
+
 ## Desktop für grafische Programme (Meilenstein 6)
 
 1. **Desktop** öffnen → **Einrichten** installiert Grafikserver und Fensterverwaltung im Terminal.

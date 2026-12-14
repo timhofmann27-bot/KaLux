@@ -24,6 +24,13 @@ class ToolCatalogTest {
         assertEquals("nmap 10.0.0.1", example.commandFor(" 10.0.0.1\r\n"))
     }
 
+    @Test fun `Sammlungen laufen ohne Rückfragen durch`() {
+        assertEquals(
+            "apt update && DEBIAN_FRONTEND=noninteractive apt install -y kali-linux-default",
+            ToolBundle.Standard.installCommand,
+        )
+    }
+
     @Test fun `Toolnamen sind eindeutig`() {
         assertEquals(ToolCatalog.tools.size, ToolCatalog.tools.map { it.name }.toSet().size)
     }

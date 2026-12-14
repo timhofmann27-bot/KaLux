@@ -18,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Installer, Terminal, Desktop, Tools, Settings, Apps, Vault, Onboarding }
+enum class Screen { Home, Installer, Terminal, Desktop, Packages, Tools, Settings, Apps, Vault, Onboarding }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val kali = app as KaliApp
@@ -82,8 +82,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (kaliInstalled) screen = Screen.Home
     }
 
-    /** Wohin "Zurück" aus dem Terminal führt. */
+    /** Wohin "Zurück" aus dem Terminal und aus der Tool-Hilfe führt. */
     private var terminalReturn = Screen.Home
+    private var toolsReturn = Screen.Home
 
     fun open(target: Screen) {
         sidebarOpen = false
@@ -92,18 +93,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun back() {
-        screen = if (screen == Screen.Terminal) terminalReturn else Screen.Home
+        screen = when (screen) {
+            Screen.Terminal -> terminalReturn
+            Screen.Tools -> toolsReturn
+            else -> Screen.Home
+        }
     }
 
     fun openTools(category: ToolCategory?) {
         toolCategory = category
+        toolsReturn = screen.takeIf { it == Screen.Packages } ?: Screen.Home
         screen = Screen.Tools
     }
 
     /** Schreibt [command] ins Terminal. Nur mit [execute] wird er auch gestartet. */
     fun runInTerminal(command: String, execute: Boolean) {
         terminals.enter(command, execute)
-        terminalReturn = screen.takeIf { it == Screen.Desktop } ?: Screen.Tools
+        terminalReturn = screen
         screen = Screen.Terminal
     }
 
