@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import de.kalipocket.app.kali.InstallState
 import de.kalipocket.app.ui.AppDrawerScreen
+import de.kalipocket.app.ui.BrowserScreen
 import de.kalipocket.app.ui.DesktopScreen
 import de.kalipocket.app.ui.EdgeSidebarHost
 import de.kalipocket.app.ui.FilesScreen
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
                             Screen.Onboarding -> OnboardingScreen(vm)
                             Screen.Servers -> ServersScreen(vm)
                             Screen.Files -> FilesScreen(vm)
+                            Screen.Browser -> BrowserScreen(vm)
                         }
                     }
                 }

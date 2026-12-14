@@ -114,7 +114,7 @@ fun HomeScreen(
 
     val terminal = Tile("Terminal", "Kali-Shell öffnen", KpIcons.Terminal) { vm.open(Screen.Terminal) }
     val main = listOf(
-        Tile("Browser", "Im Netz surfen", KpIcons.Browser, onClick = null),
+        Tile("Browser", "Im Netz surfen", KpIcons.Browser) { vm.open(Screen.Browser) },
         Tile("Dateien", "Kali und Handy", KpIcons.Files) { vm.open(Screen.Files) },
         Tile(
             "OpenCode", if (openCodeReady) "KI fürs Programmieren" else "Einrichten",
