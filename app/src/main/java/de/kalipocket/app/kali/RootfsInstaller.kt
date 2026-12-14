@@ -2,7 +2,6 @@ package de.kalipocket.app.kali
 
 import android.system.Os
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -52,8 +51,6 @@ class RootfsInstaller(private val env: KaliEnvironment) {
             env.downloadFile.delete()
             env.markInstalled()
             onState(InstallState.Done)
-        } catch (e: CancellationException) {
-            throw e // Abbruch durch den Nutzer ist kein Fehler
         } catch (e: CancellationException) {
             throw e // Abbruch durch den Nutzer ist kein Fehler
         } catch (e: Exception) {
