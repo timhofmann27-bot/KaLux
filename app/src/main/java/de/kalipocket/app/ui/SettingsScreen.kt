@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.KaliApp
 import de.kalipocket.app.ui.components.KpCard
@@ -166,3 +167,25 @@ private fun openNotificationSettings(context: Context) = openFirst(
 @SuppressLint("BatteryLife")
 private fun requestBatteryExemption(context: Context) =
     openFirst(context, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri(context)))
+
+/** Abstand der automatischen Port-Prüfung, mit Hinweis auf nc-Listener. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PortScanSetting() {
+    val status: StatusViewModel = viewModel()
+    Text("Offene Dienste automatisch prüfen", fontWeight = FontWeight.Bold)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ScanSchedule.OPTIONS.forEach { seconds ->
+            FilterChip(
+                selected = status.autoScanSeconds == seconds,
+                onClick = { status.setAutoScan(seconds) },
+                label = { Text(ScanSchedule.label(seconds)) },
+            )
+        }
+    }
+    Text(
+        "Die Prüfung klopft kurz an jeden Port. Ein Listener, der nur eine Verbindung annimmt (z. B. nc -l), " +
+            "kann sich dadurch beenden. Solange im Terminal ein Programm läuft, pausiert die Automatik deshalb.",
+        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}

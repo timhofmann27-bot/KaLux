@@ -24,10 +24,12 @@ import de.kalipocket.app.ui.DesktopScreen
 import de.kalipocket.app.ui.EdgeSidebarHost
 import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
+import de.kalipocket.app.ui.OnboardingScreen
 import de.kalipocket.app.ui.SettingsScreen
 import de.kalipocket.app.ui.LauncherSidebar
 import de.kalipocket.app.ui.TerminalScreen
 import de.kalipocket.app.ui.ToolsScreen
+import de.kalipocket.app.ui.VaultScreen
 import de.kalipocket.app.ui.theme.KaliPocketTheme
 
 class MainActivity : ComponentActivity() {
@@ -65,6 +67,8 @@ class MainActivity : ComponentActivity() {
                             Screen.Tools -> ToolsScreen(vm)
                             Screen.Settings -> SettingsScreen(vm)
                             Screen.Apps -> AppDrawerScreen(vm)
+                            Screen.Vault -> VaultScreen(vm)
+                            Screen.Onboarding -> OnboardingScreen(vm)
                         }
                     }
                 }

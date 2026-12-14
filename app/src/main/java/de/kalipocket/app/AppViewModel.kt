@@ -18,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Installer, Terminal, Desktop, Tools, Settings, Apps }
+enum class Screen { Home, Installer, Terminal, Desktop, Tools, Settings, Apps, Vault, Onboarding }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val kali = app as KaliApp
@@ -27,7 +27,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val terminals = kali.terminals
     val desktop = kali.desktop
 
-    var screen by mutableStateOf(if (env.isInstalled) Screen.Home else Screen.Installer)
+    var screen by mutableStateOf(
+        when {
+            env.isInstalled -> Screen.Home
+            !kali.onboardingDone -> Screen.Onboarding
+            else -> Screen.Installer
+        }
+    )
         private set
     var kaliInstalled by mutableStateOf(env.isInstalled)
         private set
@@ -105,6 +111,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         packages = withContext(Dispatchers.IO) { runCatching { installedPackages(env.rootfs) }.getOrDefault(emptySet()) }
     }
 
+    /** Ende der Einführung beim ersten Start. */
+    fun finishOnboarding() {
+        kali.onboardingDone = true
+        screen = if (env.isInstalled) Screen.Home else Screen.Installer
+    }
+
     fun startInstall() {
         if (installJob?.isActive == true) return
         installJob = viewModelScope.launch {
@@ -132,6 +144,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.Installer
         // Löschen dauert bei zehntausenden Dateien: nicht im Haupt-Thread.
         // startInstall() wartet, bis dieser Job fertig ist.
-        wipeJob = viewModelScope.launch(Dispatchers.IO) { env.wipe() }
+        wipeJob = viewModelScope.launch(Dispatchers.IO) {
+            // Offenen Tresor vorher verschließen. Er liegt außerhalb von Kali und bleibt erhalten.
+            kali.vault.close()
+            env.wipe()
+        }
     }
 }
