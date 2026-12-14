@@ -46,7 +46,7 @@ fun InstallerScreen(vm: AppViewModel) {
     ) {
         Spacer(Modifier.height(40.dp))
         Icon(KpIcons.Mark, null, tint = Accent, modifier = Modifier.size(72.dp))
-        Text("KaliPocket einrichten", style = MaterialTheme.typography.headlineMedium)
+        Text("Hexdeck einrichten", style = MaterialTheme.typography.headlineMedium)
         Text(
             "Beim ersten Start wird ein schlankes Kali Linux (ca. 150 MB Download, " +
                 "ca. 700 MB entpackt) in die App geladen. Root ist nicht nötig. " +

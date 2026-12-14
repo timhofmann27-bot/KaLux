@@ -70,7 +70,7 @@ fun SettingsScreen(vm: AppViewModel) {
 
         Text("Im Hintergrund weiterlaufen", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Solange ein Terminal offen ist, hält eine Benachrichtigung KaliPocket wach. " +
+            "Solange ein Terminal offen ist, hält eine Benachrichtigung Hexdeck wach. " +
                 "Damit HyperOS die App trotzdem nicht anhält, geh diese Schritte einmal durch.",
             fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -79,7 +79,7 @@ fun SettingsScreen(vm: AppViewModel) {
             done = notifications,
         ) { openNotificationSettings(context) }
         SettingCard(
-            "2. Akku-Optimierung", "Nimmt KaliPocket von der Akku-Optimierung von Android aus.",
+            "2. Akku-Optimierung", "Nimmt Hexdeck von der Akku-Optimierung von Android aus.",
             done = batteryFree,
         ) { requestBatteryExemption(context) }
         SettingCard(
@@ -90,7 +90,7 @@ fun SettingsScreen(vm: AppViewModel) {
         ) { openFirst(context) }
         SettingCard(
             "4. In der App-Übersicht sperren",
-            "Öffne die letzten Apps, halte KaliPocket gedrückt und tippe auf das Schloss. " +
+            "Öffne die letzten Apps, halte Hexdeck gedrückt und tippe auf das Schloss. " +
                 "Dann beendet „Alle schließen“ die App nicht.",
             done = null,
         )

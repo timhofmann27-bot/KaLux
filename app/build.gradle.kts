@@ -12,7 +12,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "de.kalipocket.app"
+        applicationId = "io.github.timhofmann27bot.hexdeck"
         minSdk = 26
         // Bewusst 28: Ab targetSdk 29 verbietet Android das Ausführen von
         // Programmen aus dem App-Speicher (W^X). proot braucht das, um Kali

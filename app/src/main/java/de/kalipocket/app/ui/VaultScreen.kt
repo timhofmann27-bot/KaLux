@@ -124,7 +124,7 @@ private fun Locked(vm: VaultViewModel) {
 @Composable
 private fun Opened(vm: VaultViewModel, app: AppViewModel) {
     Hint(
-        "Der Tresor ist offen: ${vm.path}. Er schließt sich von selbst, wenn KaliPocket " +
+        "Der Tresor ist offen: ${vm.path}. Er schließt sich von selbst, wenn Hexdeck " +
             "${VaultManager.AUTO_CLOSE_MINUTES} Minuten im Hintergrund war."
     )
     Button(onClick = vm::close, enabled = !vm.busy) { Text("Verschließen") }
