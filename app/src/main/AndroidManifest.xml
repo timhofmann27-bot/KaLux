@@ -29,6 +29,20 @@
             </intent-filter>
         </activity>
 
+        <!-- Optionaler Startbildschirm. Ab Werk aus, wird in den Einstellungen
+             unter „Erweitert“ eingeschaltet (LauncherMode). -->
+        <activity-alias
+            android:name=".HomeAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
         <service android:name=".service.KaliService" android:exported="false" />
     </application>
 </manifest>

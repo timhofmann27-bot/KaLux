@@ -8,6 +8,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.kalipocket.app.kali.InstallState
 import de.kalipocket.app.kali.RootfsInstaller
+import de.kalipocket.app.launcher.KaliFunction
+import de.kalipocket.app.launcher.LauncherMode
+import de.kalipocket.app.launcher.PinStore
 import de.kalipocket.app.tools.ToolCategory
 import de.kalipocket.app.tools.installedPackages
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Installer, Terminal, Desktop, Tools, Settings }
+enum class Screen { Home, Installer, Terminal, Desktop, Tools, Settings, Apps }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val kali = app as KaliApp
@@ -41,10 +44,43 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var packages by mutableStateOf<Set<String>?>(null)
         private set
 
+    /** Angeheftete Einträge der Seitenleiste. */
+    val pins = PinStore(app)
+
+    /** Seitenleiste per Wisch vom linken Rand eingeblendet? */
+    var sidebarOpen by mutableStateOf(false)
+
+    /** Öffnet eine angeheftete Kali-Funktion. */
+    fun open(function: KaliFunction) {
+        sidebarOpen = false
+        when (function) {
+            KaliFunction.Terminal -> open(Screen.Terminal)
+            KaliFunction.Desktop -> open(Screen.Desktop)
+            KaliFunction.Tools -> openTools(null)
+        }
+    }
+
+    /** Ist KaliPocket als Startbildschirm eingeschaltet? */
+    var launcherMode by mutableStateOf(LauncherMode.isEnabled(app))
+        private set
+
+    fun setLauncherMode(on: Boolean) {
+        val context = getApplication<Application>()
+        if (on) LauncherMode.enable(context) else LauncherMode.disable(context)
+        launcherMode = on
+    }
+
+    /** Home-Taste gedrückt, während KaliPocket Startbildschirm ist. */
+    fun goHome() {
+        sidebarOpen = false
+        if (kaliInstalled) screen = Screen.Home
+    }
+
     /** Wohin "Zurück" aus dem Terminal führt. */
     private var terminalReturn = Screen.Home
 
     fun open(target: Screen) {
+        sidebarOpen = false
         if (target == Screen.Terminal) terminalReturn = Screen.Home
         screen = target
     }
