@@ -123,6 +123,9 @@ fun SettingsScreen(vm: AppViewModel) {
             }
         }
 
+        Text("Erweitert", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+        LauncherSettings(vm)
+
         Text("Kali", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
         OutlinedButton(onClick = { confirmReinstall = true }) { Text("Kali neu installieren") }
     }
