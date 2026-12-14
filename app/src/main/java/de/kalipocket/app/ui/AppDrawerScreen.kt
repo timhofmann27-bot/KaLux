@@ -34,6 +34,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,7 +67,6 @@ import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.ui.components.ScreenHeader
 import de.kalipocket.app.launcher.AndroidApp
 import de.kalipocket.app.launcher.AppIcons
-import de.kalipocket.app.launcher.Pin
 import de.kalipocket.app.launcher.filterApps
 import de.kalipocket.app.launcher.launchApp
 import de.kalipocket.app.launcher.loadAndroidApps
@@ -77,7 +77,8 @@ import kotlinx.coroutines.withContext
 /**
  * App-Übersicht im Stil von Ubuntu Touch: große Überschrift, Suchpille,
  * Raster aus runden Icons. Eintippen filtert, Enter startet den ersten Treffer.
- * Langer Druck: an die Seitenleiste anheften oder App-Info öffnen.
+ * Langer Druck: in ein Schnellstart-Feld legen oder App-Info öffnen.
+ * Mit [AppViewModel.pickingSlot] dient sie zur Auswahl der App für ein Feld.
  */
 @Composable
 fun AppDrawerScreen(vm: AppViewModel) {
@@ -93,16 +94,25 @@ fun AppDrawerScreen(vm: AppViewModel) {
     LaunchedEffect(reload) {
         val loaded = withContext(Dispatchers.IO) { loadAndroidApps(context) }
         apps = loaded
-        vm.pins.dropMissing(loaded.map { it.component }.toSet())
+        val installed = loaded.map { it.component }.toSet()
+        vm.pins.dropMissing(installed)
+        vm.slots.dropMissing(installed)
     }
 
     val shown = remember(apps, query) { filterApps(apps.orEmpty(), query) }
     val gridState = rememberLazyGridState()
     LaunchedEffect(query) { gridState.scrollToItem(0) }
 
+    val picking = vm.pickingSlot
+
     fun start(app: AndroidApp) {
         keyboard?.hide()
-        if (launchApp(context, app)) {
+        if (picking != null) {
+            // Auswahl für ein Schnellstart-Feld: belegen statt starten.
+            vm.slots.set(picking, app.component)
+            query = ""
+            vm.back()
+        } else if (launchApp(context, app)) {
             query = ""
             vm.back()
         }
@@ -112,7 +122,15 @@ fun AppDrawerScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding().imePadding().padding(horizontal = 20.dp),
     ) {
-        ScreenHeader("Apps", vm::back, horizontalPadding = 0.dp)
+        if (picking == null) {
+            ScreenHeader("Apps", vm::back, horizontalPadding = 0.dp)
+        } else {
+            ScreenHeader("Feld ${picking + 1} belegen", vm::back, horizontalPadding = 0.dp) {
+                if (vm.slots[picking] != null) {
+                    TextButton(onClick = { vm.slots.set(picking, null); vm.back() }) { Text("Feld leeren") }
+                }
+            }
+        }
         SearchPill(
             query, { query = it },
             onGo = { shown.firstOrNull()?.let(::start) },
@@ -132,12 +150,17 @@ fun AppDrawerScreen(vm: AppViewModel) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 items(shown, key = { it.component.flattenToString() }) { app ->
-                    val pin = Pin.App(app.component)
+                    val inSlot = vm.slots.slots.indexOf(app.component).takeIf { it >= 0 }
                     AppCell(
                         app,
-                        pinned = vm.pins.isPinned(pin),
+                        slotAction = when {
+                            picking != null -> null
+                            inSlot != null -> "Aus Schnellstart entfernen" to { vm.slots.set(inSlot, null) }
+                            else -> vm.slots.firstEmpty()?.let { free ->
+                                "In Schnellstart legen" to { vm.slots.set(free, app.component) }
+                            }
+                        },
                         onOpen = { start(app) },
-                        onTogglePin = { vm.pins.toggle(pin) },
                         onInfo = { openAppInfo(context, app) },
                     )
                 }
@@ -176,7 +199,13 @@ private fun SearchPill(query: String, onChange: (String) -> Unit, onGo: () -> Un
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AppCell(app: AndroidApp, pinned: Boolean, onOpen: () -> Unit, onTogglePin: () -> Unit, onInfo: () -> Unit) {
+private fun AppCell(
+    app: AndroidApp,
+    /** Menüeintrag für die Schnellstart-Felder (Text und Aktion), null blendet ihn aus. */
+    slotAction: Pair<String, () -> Unit>?,
+    onOpen: () -> Unit,
+    onInfo: () -> Unit,
+) {
     var menu by remember { mutableStateOf(false) }
     Box {
         Column(
@@ -198,10 +227,9 @@ private fun AppCell(app: AndroidApp, pinned: Boolean, onOpen: () -> Unit, onTogg
             )
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(
-                text = { Text(if (pinned) "Von der Seitenleiste lösen" else "An die Seitenleiste heften") },
-                onClick = { menu = false; onTogglePin() },
-            )
+            slotAction?.let { (label, action) ->
+                DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; action() })
+            }
             DropdownMenuItem(text = { Text("App-Info") }, onClick = { menu = false; onInfo() })
         }
     }

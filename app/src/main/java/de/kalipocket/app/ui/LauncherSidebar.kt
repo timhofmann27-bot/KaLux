@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -56,11 +57,13 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.Screen
 import de.kalipocket.app.launcher.AndroidApp
 import de.kalipocket.app.launcher.KaliFunction
 import de.kalipocket.app.launcher.Pin
+import de.kalipocket.app.launcher.SlotStore
 import de.kalipocket.app.launcher.launchApp
 import de.kalipocket.app.launcher.loadAndroidApp
 import de.kalipocket.app.ui.icons.KpIcons
@@ -70,7 +73,8 @@ import kotlin.math.abs
 
 /**
  * Seitenleiste im Stil des Ubuntu-Touch-Launchers: oben das Logo für die
- * App-Übersicht, darunter die angehefteten Einträge, unten die Einstellungen.
+ * App-Übersicht, darunter die angehefteten Kali-Funktionen und fünf
+ * Schnellstart-Felder für Android-Apps, unten die Einstellungen.
  * Auf dem Startbildschirm immer sichtbar, sonst per Wisch vom linken Rand.
  */
 @Composable
@@ -80,6 +84,8 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
         Column(
             Modifier.width(76.dp).fillMaxHeight().background(colors.surface.copy(alpha = 0.72f))
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+                // Sonst verschwindet der unterste Knopf hinter der Navigationsleiste.
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                 .padding(top = 18.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -104,6 +110,8 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
                         is Pin.App -> PinnedApp(vm, pin)
                     }
                 }
+                Box(Modifier.width(28.dp).height(1.dp).background(colors.outlineVariant))
+                for (index in 0 until SlotStore.COUNT) QuickSlot(vm, index)
             }
             Spacer(Modifier.height(10.dp))
             SidebarButton(onClick = { vm.open(Screen.Settings) }, label = "Einstellungen") {
@@ -111,6 +119,31 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.outlineVariant))
+    }
+}
+
+/**
+ * Schnellstart-Feld: leer öffnet es die App-Auswahl, belegt startet es die App,
+ * langer Druck tauscht die App aus.
+ */
+@Composable
+private fun QuickSlot(vm: AppViewModel, index: Int) {
+    val context = LocalContext.current
+    val component = vm.slots[index]
+    val app by produceState<AndroidApp?>(null, component) {
+        value = component?.let { withContext(Dispatchers.IO) { loadAndroidApp(context, it) } }
+    }
+    val current = app
+    if (component == null || current == null) {
+        SidebarButton(onClick = { vm.pickAppForSlot(index) }, label = "Feld ${index + 1}: App wählen", empty = true) {
+            Text("+", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    } else {
+        SidebarButton(
+            onClick = { vm.sidebarOpen = false; launchApp(context, current) },
+            label = current.label,
+            onLongPress = { vm.pickAppForSlot(index) },
+        ) { AppIcon(current, 36.dp) }
     }
 }
 
@@ -135,7 +168,9 @@ private fun SidebarButton(
     onClick: () -> Unit,
     label: String,
     plain: Boolean = false,
+    empty: Boolean = false,
     onUnpin: (() -> Unit)? = null,
+    onLongPress: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -147,16 +182,20 @@ private fun SidebarButton(
         Box(
             Modifier.size(52.dp).scale(if (pressed) 0.92f else 1f).clip(shape)
                 .then(
-                    if (plain) Modifier
-                    else Modifier.background(colors.surfaceVariant)
-                        .border(1.dp, if (pressed) colors.primary else colors.outlineVariant, shape),
+                    when {
+                        plain -> Modifier
+                        // Leeres Feld: nur ein feiner Rahmen, kein gefüllter Grund.
+                        empty -> Modifier.border(1.dp, if (pressed) colors.primary else colors.outlineVariant, shape)
+                        else -> Modifier.background(colors.surfaceVariant)
+                            .border(1.dp, if (pressed) colors.primary else colors.outlineVariant, shape)
+                    },
                 )
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = null,
                     onClickLabel = label,
                     onClick = onClick,
-                    onLongClick = onUnpin?.let { { menu = true } },
+                    onLongClick = onLongPress ?: onUnpin?.let { { menu = true } },
                 ),
             contentAlignment = Alignment.Center,
         ) { content() }
