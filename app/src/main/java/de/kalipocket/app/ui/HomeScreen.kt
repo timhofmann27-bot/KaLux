@@ -77,9 +77,9 @@ private data class Tile(
     val label: String,
     val hint: String,
     val icon: ImageVector,
-    val onClick: (() -> Unit)?,
     /** Funktion kommt noch, die Kachel zeigt „Bald“. */
     val soon: Boolean = false,
+    val onClick: (() -> Unit)?,
 )
 
 /**
@@ -109,8 +109,8 @@ fun HomeScreen(
 
     val terminal = Tile("Terminal", "Kali-Shell öffnen", KpIcons.Terminal) { vm.open(Screen.Terminal) }
     val main = listOf(
-        Tile("Browser", "Im Netz surfen", KpIcons.Browser, null),
-        Tile("Dateien", "Ordner in Kali", KpIcons.Files, null),
+        Tile("Browser", "Im Netz surfen", KpIcons.Browser, onClick = null),
+        Tile("Dateien", "Ordner in Kali", KpIcons.Files, onClick = null),
         Tile(
             "OpenCode", if (openCodeReady) "KI fürs Programmieren" else "Einrichten",
             KpIcons.Code,
@@ -118,18 +118,18 @@ fun HomeScreen(
             if (openCodeReady) vm.runInTerminal(TerminalApp.OpenCode.program, execute = true)
             else vm.open(Screen.Desktop)
         },
-        Tile("Server & SSH", "Dienste starten", KpIcons.Server, null),
+        Tile("Server & SSH", "Dienste starten", KpIcons.Server, onClick = null),
     ).map { if (it.onClick == null) it.copy(soon = true, onClick = { soon(it.label) }) else it }
     val more = buildList {
         add(Tile("Desktop", "Grafische Kali-Programme", KpIcons.Desktop) { vm.open(Screen.Desktop) })
         add(Tile("Tool-Hilfe", "Werkzeuge mit Beispielen", KpIcons.Guide) { vm.openTools(null) })
         add(Tile("Pakete", "Tools nachinstallieren", KpIcons.Package) { vm.openTools(ToolCategory.Packages) })
-        onOpenVault?.let { add(Tile("Tresor", "Geschützter Ordner", KpIcons.Shield, it)) }
+        onOpenVault?.let { add(Tile("Tresor", "Geschützter Ordner", KpIcons.Shield, onClick = it)) }
         add(Tile("Einstellungen", "Akku, Hintergrund, Kali", KpIcons.Settings) { vm.open(Screen.Settings) })
     }
     val rail = listOf(terminal) + main
     val railBottom = buildList {
-        onOpenApps?.let { add(Tile("Alle Apps", "", KpIcons.Apps, it)) }
+        onOpenApps?.let { add(Tile("Alle Apps", "", KpIcons.Apps, onClick = it)) }
         add(Tile("Einstellungen", "", KpIcons.Settings) { vm.open(Screen.Settings) })
     }
 
