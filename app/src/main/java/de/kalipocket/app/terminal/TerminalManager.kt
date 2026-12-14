@@ -82,12 +82,12 @@ class TerminalManager(
 
     /**
      * Schreibt [command] an den Prompt, mit [execute] inklusive Enter. Läuft im
-     * aktuellen Tab schon etwas, öffnet sich dafür ein neuer.
+     * aktuellen Tab schon etwas oder ist [newTab] gesetzt, öffnet sich dafür ein neuer.
      */
-    fun enter(command: String, execute: Boolean) {
+    fun enter(command: String, execute: Boolean, newTab: Boolean = false) {
         val text = if (execute) command + "\r" else command
         val tab = current
-        if (tab != null && tab.pendingInput == null && tab.atPrompt()) {
+        if (!newTab && tab != null && tab.pendingInput == null && tab.atPrompt()) {
             tab.session.write(text)
         } else {
             openTab()

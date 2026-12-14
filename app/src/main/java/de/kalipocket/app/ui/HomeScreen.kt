@@ -123,7 +123,7 @@ fun HomeScreen(
             if (openCodeReady) vm.runInTerminal(TerminalApp.OpenCode.program, execute = true)
             else vm.open(Screen.Desktop)
         },
-        Tile("Server & SSH", "Dienste starten", KpIcons.Server, onClick = null),
+        Tile("Server & SSH", "Per SSH verbinden", KpIcons.Server) { vm.open(Screen.Servers) },
     ).map { if (it.onClick == null) it.copy(soon = true, onClick = { soon(it.label) }) else it }
     val more = buildList {
         add(Tile("Desktop", "Grafische Kali-Programme", KpIcons.Desktop) { vm.open(Screen.Desktop) })

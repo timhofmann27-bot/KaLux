@@ -18,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Installer, Terminal, Desktop, Packages, Tools, Settings, Apps, Vault, Onboarding }
+enum class Screen { Home, Installer, Terminal, Desktop, Packages, Tools, Settings, Apps, Vault, Onboarding, Servers }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val kali = app as KaliApp
@@ -106,9 +106,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.Tools
     }
 
-    /** Schreibt [command] ins Terminal. Nur mit [execute] wird er auch gestartet. */
-    fun runInTerminal(command: String, execute: Boolean) {
-        terminals.enter(command, execute)
+    /**
+     * Schreibt [command] ins Terminal. Nur mit [execute] wird er auch gestartet.
+     * [newTab] öffnet dafür immer einen eigenen Tab, z. B. für jede SSH-Verbindung.
+     */
+    fun runInTerminal(command: String, execute: Boolean, newTab: Boolean = false) {
+        terminals.enter(command, execute, newTab)
         terminalReturn = screen
         screen = Screen.Terminal
     }
