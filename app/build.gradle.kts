@@ -57,7 +57,14 @@ android {
 
     // proot muss als echte Datei im nativeLibraryDir liegen, damit es
     // ausführbar ist.
-    packaging { jniLibs { useLegacyPackaging = true } }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            // Unsere Binaries sind schon gestrippt. So hängt die APK nicht davon ab,
+            // ob und welches NDK Gradle zum Strippen findet.
+            keepDebugSymbols += "**/*.so"
+        }
+    }
 
     lint {
         disable += "ExpiredTargetSdkVersion"
@@ -66,16 +73,30 @@ android {
     }
 }
 
-// Lädt proot, libtalloc und libandroid-shmem aus dem Termux-Paketarchiv nach
-// app/src/main/jniLibs/<abi>/, falls sie dort noch fehlen.
-val fetchProot by tasks.registering {
-    val outDir = file("src/main/jniLibs/$abi")
-    outputs.dir(outDir)
-    outputs.upToDateWhen { TermuxPackages.isComplete(outDir) }
-    onlyIf { !TermuxPackages.isComplete(outDir) }
-    doLast { TermuxPackages.fetchProot(outDir, if (abi == "x86_64") "x86_64" else "aarch64", logger) }
+// proot, libtalloc und libandroid-shmem kommen nach app/src/main/jniLibs/<abi>/.
+// Standard: aus dem Quellcode bauen (native/build-proot.sh, braucht das Android NDK).
+// Schnellweg zum Entwickeln ohne NDK: ./gradlew assembleDebug -PprebuiltProot
+// lädt stattdessen die fertigen Pakete von Termux.
+val prebuiltProot = providers.gradleProperty("prebuiltProot").isPresent
+val prootDir = file("src/main/jniLibs/$abi")
+
+val buildProot by tasks.registering(Exec::class) {
+    val script = rootProject.file("native/build-proot.sh")
+    val sdk = androidComponents.sdkComponents.sdkDirectory
+    inputs.dir(rootProject.file("native"))
+    inputs.property("abi", abi)
+    outputs.dir(prootDir)
+    commandLine("bash", script, abi, layout.buildDirectory.dir("proot").get().asFile, prootDir)
+    doFirst { environment("ANDROID_HOME", sdk.get().asFile) }
 }
-tasks.named("preBuild") { dependsOn(fetchProot) }
+
+val fetchProot by tasks.registering {
+    val (dir, arch) = prootDir to if (abi == "x86_64") "x86_64" else "aarch64"
+    inputs.property("pakete", TermuxPackages.version(arch))
+    outputs.dir(dir)
+    doLast { TermuxPackages.fetchProot(dir, arch, logger) }
+}
+tasks.named("preBuild") { dependsOn(if (prebuiltProot) fetchProot else buildProot) }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

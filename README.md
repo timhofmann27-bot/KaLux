@@ -16,21 +16,28 @@ Android-App, die Kali Linux ohne Root (proot) in einer eigenen Handy-Oberfläche
    **„Über USB installieren“** aktivieren).
 5. Oben das Gerät wählen und auf **Run ▶** klicken.
 
-Beim ersten Build lädt Gradle automatisch **proot**, **libtalloc** und **libandroid-shmem** (aarch64) aus dem
-Termux-Paketarchiv nach `app/src/main/jniLibs/arm64-v8a/`.
+### proot aus dem Quellcode
 
-### proot manuell einfügen (falls der automatische Download scheitert)
+Beim ersten Build übersetzt Gradle **proot**, **libtalloc** und **libandroid-shmem** aus dem Quellcode und legt
+sie in `app/src/main/jniLibs/<abi>/` ab. Das erledigt `native/build-proot.sh`. Die Quellpakete lädt das Skript
+selbst; Version und SHA-256 stehen fest darin.
 
-Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien für
-`proot`, `libtalloc` und `libandroid-shmem` (aarch64) laden, entpacken (z. B. mit 7-Zip: `.deb` → `data.tar.xz`) und so ablegen:
+Dafür nötig sind Linux oder WSL mit `bash`, `curl`, `make` und `awk` sowie das **Android NDK r29**:
 
-| Datei im Paket | Ablegen als |
-|---|---|
-| `.../usr/bin/proot` | `app/src/main/jniLibs/arm64-v8a/libproot.so` |
-| `.../usr/libexec/proot/loader` | `app/src/main/jniLibs/arm64-v8a/libproot-loader.so` |
-| `.../usr/libexec/proot/loader32` | `app/src/main/jniLibs/arm64-v8a/libproot-loader32.so` |
-| `.../usr/lib/libtalloc.so.2` | `app/src/main/jniLibs/arm64-v8a/libtalloc.so` |
-| `.../usr/lib/libandroid-shmem.so` | `app/src/main/jniLibs/arm64-v8a/libandroid-shmem.so` |
+```bash
+sdkmanager 'ndk;29.0.14206865'
+```
+
+In Android Studio geht das auch über **SDK Manager → SDK Tools → NDK (Side by side)**.
+
+**Schnellweg ohne NDK** (nur zum Entwickeln): lädt stattdessen die fertigen Pakete von Termux, ebenfalls mit
+geprüfter SHA-256.
+
+```bash
+./gradlew assembleDebug -PprebuiltProot
+```
+
+Beide Wege lassen sich jederzeit wechseln, Gradle tauscht die Dateien dann aus.
 
 ## Testen (Meilenstein 2)
 

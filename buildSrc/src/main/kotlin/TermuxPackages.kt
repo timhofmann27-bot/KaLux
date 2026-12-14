@@ -10,9 +10,12 @@ import java.net.URI
 import java.security.MessageDigest
 
 /**
- * Holt die von Termux für Android gebauten proot-Binaries und legt
- * sie als lib*.so in jniLibs ab. Android packt nur Dateien mit diesem
- * Namensmuster ins nativeLibraryDir, und nur dort sind sie ausführbar.
+ * Schnellweg zum Entwickeln (-PprebuiltProot): Holt die von Termux für Android
+ * gebauten proot-Binaries. Standard ist der Bau aus dem Quellcode mit
+ * native/build-proot.sh, und nur der ist für F-Droid zulässig.
+ *
+ * Android packt nur Dateien namens lib*.so ins nativeLibraryDir, und nur dort
+ * sind sie ausführbar. Deshalb landen sie unter diesen Namen in jniLibs:
  *
  *   proot                 -> libproot.so
  *   libexec/proot/loader  -> libproot-loader.so
@@ -71,11 +74,9 @@ object TermuxPackages {
         ),
     )
 
-    private val required = listOf(
-        "libproot.so", "libproot-loader.so", "libtalloc.so", "libandroid-shmem.so",
-    )
-
-    fun isComplete(dir: File) = required.all { File(dir, it).length() > 0 }
+    /** Ändert sich, sobald hier ein anderes Paket eingetragen wird. */
+    fun version(arch: String): String =
+        pinned[arch]?.let { "${it.proot.sha256} ${it.talloc.sha256} ${it.shmem.sha256}" } ?: arch
 
     fun fetchProot(outDir: File, arch: String, log: Logger) {
         val pins = pinned[arch] ?: throw GradleException("Keine festen proot-Pakete für $arch hinterlegt")
