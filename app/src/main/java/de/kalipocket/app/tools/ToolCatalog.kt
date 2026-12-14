@@ -29,9 +29,35 @@ data class Tool(
     val examples: List<ToolExample>,
     val note: String? = null,
 ) {
-    val installCommand: String
-        get() = "apt update && DEBIAN_FRONTEND=noninteractive apt install -y ${packages.joinToString(" ")}"
+    val installCommand: String get() = aptInstall(packages)
 }
+
+/** Fertige Kali-Sammlungen. Größen für arm64, Stand Dezember 2026, auf einem leeren Kali. */
+enum class ToolBundle(
+    val label: String,
+    val summary: String,
+    val metaPackage: String,
+    val downloadGb: String,
+    val diskGb: Int,
+) {
+    Top(
+        "Gängigste Tools", "Die bekanntesten Werkzeuge, z. B. nmap, Metasploit, sqlmap, Hydra, John und Wireshark.",
+        "kali-tools-top10", "1", 4,
+    ),
+    Standard(
+        "Standardpaket", "Was ein normales Kali von Haus aus mitbringt.",
+        "kali-linux-default", "2,5", 10,
+    ),
+    Everything(
+        "Alles", "Sämtliche Werkzeuge von Kali. Dauert auf dem Handy mehrere Stunden.",
+        "kali-linux-everything", "13", 38,
+    );
+
+    val installCommand: String get() = aptInstall(listOf(metaPackage))
+}
+
+private fun aptInstall(packages: List<String>) =
+    "apt update && DEBIAN_FRONTEND=noninteractive apt install -y ${packages.joinToString(" ")}"
 
 object ToolCatalog {
     val tools = listOf(

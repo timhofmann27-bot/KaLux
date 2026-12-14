@@ -74,7 +74,7 @@ fun HomeScreen(vm: AppViewModel) {
         HomeApp("Netzwerk", Icons.Filled.Wifi, Color(0xFF7B5CFF), { vm.openTools(ToolCategory.Network) }),
         HomeApp("Web", Icons.Filled.Language, Color(0xFFE8833A), { vm.openTools(ToolCategory.Web) }),
         HomeApp("Passwörter", Icons.Filled.Lock, Color(0xFFD64545), { vm.openTools(ToolCategory.Passwords) }),
-        HomeApp("Pakete", Icons.Filled.Download, Color(0xFF1E9E6A), { vm.openTools(ToolCategory.Packages) }),
+        HomeApp("Pakete", Icons.Filled.Download, Color(0xFF1E9E6A), { vm.open(Screen.Packages) }),
     )
     val dock = listOf(
         HomeApp("Terminal", Icons.Filled.Terminal, Color(0xFF2B2B2B), { vm.open(Screen.Terminal) }),
