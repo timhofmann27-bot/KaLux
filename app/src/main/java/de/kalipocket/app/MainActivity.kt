@@ -19,7 +19,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import de.kalipocket.app.kali.InstallState
 import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
-import de.kalipocket.app.ui.PlaceholderScreen
+import de.kalipocket.app.ui.SettingsScreen
 import de.kalipocket.app.ui.TerminalScreen
 import de.kalipocket.app.ui.ToolsScreen
 import de.kalipocket.app.ui.theme.KaliPocketTheme
@@ -44,14 +44,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Installer -> InstallerScreen(vm)
                         Screen.Terminal -> TerminalScreen(vm)
                         Screen.Tools -> ToolsScreen(vm)
-                        Screen.Settings -> PlaceholderScreen(
-                            "Einstellungen",
-                            "Kommt in Meilenstein 5: Assistent für die HyperOS-Akku-Einstellungen, " +
-                                "Speicherzugriff und Neuinstallation.",
-                            onBack = vm::back,
-                            actionLabel = "Kali neu installieren",
-                            onAction = vm::reinstall,
-                        )
+                        Screen.Settings -> SettingsScreen(vm)
                     }
                 }
             }

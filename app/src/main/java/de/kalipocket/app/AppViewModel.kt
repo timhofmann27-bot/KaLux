@@ -7,9 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.kalipocket.app.kali.InstallState
-import de.kalipocket.app.kali.KaliEnvironment
 import de.kalipocket.app.kali.RootfsInstaller
-import de.kalipocket.app.terminal.TerminalManager
 import de.kalipocket.app.tools.ToolCategory
 import de.kalipocket.app.tools.installedPackages
 import kotlinx.coroutines.Dispatchers
@@ -20,9 +18,10 @@ import kotlinx.coroutines.withContext
 enum class Screen { Home, Installer, Terminal, Tools, Settings }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
-    val env = KaliEnvironment(app)
+    private val kali = app as KaliApp
+    val env = kali.env
     private val installer = RootfsInstaller(env)
-    val terminals = TerminalManager(app, env)
+    val terminals = kali.terminals
 
     var screen by mutableStateOf(if (env.isInstalled) Screen.Home else Screen.Installer)
         private set
@@ -72,8 +71,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun startInstall() {
         if (installJob?.isActive == true) return
         installJob = viewModelScope.launch {
-            wipeJob?.join()
-            installer.install { installState = it }
+            kali.installing = true
+            try {
+                wipeJob?.join()
+                installer.install { installState = it }
+            } finally {
+                kali.installing = false
+            }
             kaliInstalled = env.isInstalled
         }
     }
@@ -92,6 +96,4 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // startInstall() wartet, bis dieser Job fertig ist.
         wipeJob = viewModelScope.launch(Dispatchers.IO) { env.wipe() }
     }
-
-    override fun onCleared() = terminals.closeAll()
 }

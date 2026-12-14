@@ -35,14 +35,20 @@ class TerminalTab(val number: Int, val session: TerminalSession) {
 }
 
 /**
- * Hält alle Terminal-Tabs. Lebt im ViewModel, damit die Shells weiterlaufen,
- * wenn man zum Startbildschirm wechselt oder das Handy dreht.
+ * Hält alle Terminal-Tabs. Lebt in der Application, damit die Shells
+ * weiterlaufen, auch wenn Android die Oberfläche schließt.
  */
-class TerminalManager(private val context: Context, private val env: KaliEnvironment) : TerminalSessionClient {
+class TerminalManager(
+    private val context: Context,
+    private val env: KaliEnvironment,
+    private val onRunningChanged: () -> Unit,
+) : TerminalSessionClient {
 
     val tabs = mutableStateListOf<TerminalTab>()
     var current by mutableStateOf<TerminalTab?>(null)
         private set
+
+    val runningCount: Int get() = tabs.count { !it.finished }
 
     /** Die gerade sichtbare Ansicht. Nur sie muss neu gezeichnet werden. */
     private var view: TerminalView? = null
@@ -71,6 +77,7 @@ class TerminalManager(private val context: Context, private val env: KaliEnviron
         val tab = TerminalTab(nextNumber++, session)
         tabs += tab
         current = tab
+        onRunningChanged()
     }
 
     /**
@@ -97,6 +104,7 @@ class TerminalManager(private val context: Context, private val env: KaliEnviron
         tab.session.finishIfRunning()
         if (current === tab) current = tabs.getOrNull(index) ?: tabs.lastOrNull()
         if (tabs.isEmpty()) nextNumber = 1
+        onRunningChanged()
     }
 
     fun closeAll() = tabs.toList().forEach(::close)
@@ -129,6 +137,7 @@ class TerminalManager(private val context: Context, private val env: KaliEnviron
 
     override fun onSessionFinished(session: TerminalSession) {
         tabs.firstOrNull { it.session === session }?.finished = true
+        onRunningChanged()
     }
 
     override fun onCopyTextToClipboard(session: TerminalSession, text: String) {
