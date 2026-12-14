@@ -25,10 +25,23 @@ android {
         ndk { abiFilters += abi }
     }
 
+    // Eigener Release-Schlüssel: liegt nur auf Tims PC in keystore.properties
+    // (nicht im Repo). Ohne die Datei wird wie bisher mit dem Debug-Schlüssel signiert.
+    val keystoreFile = rootProject.file("keystore.properties")
+    val releaseKey = if (keystoreFile.exists()) {
+        val p = java.util.Properties().apply { keystoreFile.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+    } else null
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = releaseKey ?: signingConfigs.getByName("debug")
         }
     }
 
