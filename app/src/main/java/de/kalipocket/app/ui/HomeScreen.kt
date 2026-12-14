@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -153,13 +158,15 @@ fun HomeScreen(
                             onDragEnd = { if (dragged < -120f) onOpenApps() },
                         ) { _, dy -> dragged += dy }
                     }
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
                     .padding(top = 14.dp, bottom = 12.dp),
             ) {
-                Indicators(vm.kaliInstalled, safetyButton)
+                val pager = rememberPagerState { 2 }
+                // Auf „Start“ steht die Uhr schon groß, oben nur auf den anderen Bereichen.
+                Indicators(vm.kaliInstalled, showTime = pager.currentPage != 0, safetyButton)
                 statusBar?.let {
                     Box(Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) { it() }
                 }
-                val pager = rememberPagerState { 2 }
                 ScopeTabs(listOf("Start", "Weitere"), pager)
                 HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
                     when (page) {
@@ -181,6 +188,7 @@ private fun LauncherRail(top: List<Tile>, bottom: List<Tile>) {
             .fillMaxHeight()
             .width(76.dp)
             .background(Surface1.copy(alpha = 0.72f))
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
             .drawBehind {
                 drawLine(Hairline, Offset(size.width, 0f), Offset(size.width, size.height), 1.dp.toPx())
             }
@@ -224,7 +232,7 @@ private fun RailItem(tile: Tile) {
 
 /** Indikatoren oben rechts: Kali-Status, Uhrzeit, Sicherheitsknopf. */
 @Composable
-private fun Indicators(installed: Boolean, safetyButton: (@Composable () -> Unit)?) {
+private fun Indicators(installed: Boolean, showTime: Boolean, safetyButton: (@Composable () -> Unit)?) {
     var now by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) { while (true) { now = Date(); delay(10_000) } }
     Row(
@@ -234,11 +242,13 @@ private fun Indicators(installed: Boolean, safetyButton: (@Composable () -> Unit
         Text("KaliPocket", style = MaterialTheme.typography.labelLarge, color = TextSecondary)
         Spacer(Modifier.weight(1f))
         ReadyChip(installed)
-        Spacer(Modifier.width(12.dp))
-        Text(
-            SimpleDateFormat("HH:mm", Locale.GERMANY).format(now),
-            style = MaterialTheme.typography.labelLarge, color = TextPrimary,
-        )
+        if (showTime) {
+            Spacer(Modifier.width(12.dp))
+            Text(
+                SimpleDateFormat("HH:mm", Locale.GERMANY).format(now),
+                style = MaterialTheme.typography.labelLarge, color = TextPrimary,
+            )
+        }
         safetyButton?.let {
             Spacer(Modifier.width(10.dp))
             it()
@@ -258,7 +268,10 @@ private fun ScopeTabs(titles: List<String>, pager: PagerState) {
         titles.forEachIndexed { i, title ->
             val active = pager.currentPage == i
             Column(
-                Modifier.clip(RoundedCornerShape(8.dp)).clickable { scope.launch { pager.animateScrollToPage(i) } },
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { scope.launch { pager.animateScrollToPage(i) } }
+                    .padding(horizontal = 2.dp, vertical = 4.dp),
             ) {
                 Text(
                     title,

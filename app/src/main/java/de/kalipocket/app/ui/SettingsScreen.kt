@@ -60,7 +60,7 @@ fun SettingsScreen(vm: AppViewModel) {
             .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenHeader("Einstellungen", vm::back, Modifier.padding(start = 0.dp))
+        ScreenHeader("Einstellungen", vm::back, horizontalPadding = 0.dp)
 
         Text("Im Hintergrund weiterlaufen", style = MaterialTheme.typography.titleMedium)
         Text(
