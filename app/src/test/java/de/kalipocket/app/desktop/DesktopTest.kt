@@ -3,10 +3,13 @@ package de.kalipocket.app.desktop
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.EOFException
+import java.io.File
+import java.nio.file.Files
 
 class DesktopTest {
     @Test fun `Menüeintrag wird gelesen und Platzhalter entfernt`() {
@@ -30,6 +33,29 @@ class DesktopTest {
         val base = "[Desktop Entry]\nType=Application\nName=x\nExec=x\n"
         assertNull(parseDesktopEntry((base + "Terminal=true").lineSequence()))
         assertNull(parseDesktopEntry((base + "NoDisplay=true").lineSequence()))
+    }
+
+    @Test fun `OpenCode steht im Menü, sobald es installiert ist`() {
+        val rootfs = Files.createTempDirectory("kali").toFile()
+        try {
+            val bin = File(rootfs, "usr/local/bin").apply { mkdirs() }
+            assertEquals(emptyList<DesktopApp>(), installedDesktopApps(rootfs))
+            File(bin, "opencode").createNewFile()
+            val app = installedDesktopApps(rootfs).single()
+            assertEquals("OpenCode", app.name)
+            assertEquals("xterm -e bash -lc 'opencode; exec bash -l'", app.command)
+        } finally {
+            rootfs.deleteRecursively()
+        }
+    }
+
+    @Test fun `Installiert wird nur, was ausgewählt ist`() {
+        assertTrue(TerminalApp.installCommand(emptyList(), listOf("openbox")).endsWith("--no-install-recommends openbox"))
+        assertTrue(
+            TerminalApp.installCommand(TerminalApp.entries, listOf("openbox")).endsWith(
+                " openbox nodejs npm && npm install -g --allow-scripts=@opencode/cli,openclaw @opencode/cli openclaw"
+            )
+        )
     }
 
     @Test fun `Zeichen werden zu X11-Tasten`() {

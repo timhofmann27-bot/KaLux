@@ -40,6 +40,8 @@ Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien f�
 1. **Desktop** öffnen → **Einrichten** installiert Grafikserver und Fensterverwaltung im Terminal.
 2. Zurück zum **Desktop** → **Desktop starten** → Programm aus der Liste antippen.
 3. Weitere Programme kommen per apt dazu, z. B. `apt install -y firefox-esr`, und stehen danach in der Liste.
+4. OpenCode und OpenClaw lassen sich beim Einrichten anhaken oder später in der Programmliste installieren (über npm).
+   Beide starten in einem Terminalfenster.
 
 Das Finger- oder Maussymbol in der oberen Leiste wechselt den Touch-Modus, die Wahl bleibt gespeichert:
 

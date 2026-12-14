@@ -255,8 +255,6 @@ class DesktopManager(
     companion object {
         /** Pakete, die der Desktop in Kali braucht. */
         val PACKAGES = listOf("tigervnc-standalone-server", "openbox", "xterm", "dbus-x11", "fonts-dejavu-core")
-        val INSTALL_COMMAND =
-            "apt update && DEBIAN_FRONTEND=noninteractive apt install -y --no-install-recommends ${PACKAGES.joinToString(" ")}"
 
         private const val START_TIMEOUT_MS = 30_000
         private const val SOCKET = "tmp/.kalipocket-desktop.sock"

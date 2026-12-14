@@ -16,17 +16,22 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,6 +61,7 @@ import de.kalipocket.app.desktop.DesktopManager
 import de.kalipocket.app.desktop.DesktopState
 import de.kalipocket.app.desktop.DesktopView
 import de.kalipocket.app.desktop.Keysyms
+import de.kalipocket.app.desktop.TerminalApp
 import de.kalipocket.app.desktop.TouchMode
 import de.kalipocket.app.desktop.installedDesktopApps
 import kotlinx.coroutines.Dispatchers
@@ -71,15 +78,7 @@ fun DesktopScreen(vm: AppViewModel) {
             state == DesktopState.Running -> RunningDesktop(vm)
             state == DesktopState.Starting -> Message(vm, "Desktop startet …") { CircularProgressIndicator() }
             vm.packages == null -> Message(vm, "") {}
-            vm.packages?.containsAll(DesktopManager.PACKAGES) == false -> Message(
-                vm,
-                "Für grafische Programme braucht Kali einmalig einen Grafikserver und eine " +
-                    "Fensterverwaltung. Die Installation läuft im Terminal. Geh danach hierher zurück.",
-            ) {
-                Button(onClick = { vm.runInTerminal(DesktopManager.INSTALL_COMMAND, execute = true) }) {
-                    Text("Einrichten")
-                }
-            }
+            vm.packages?.containsAll(DesktopManager.PACKAGES) == false -> Setup(vm)
             else -> Message(
                 vm,
                 (state as? DesktopState.Failed)?.let { "Der Desktop wurde beendet. ${it.message}" }
@@ -105,6 +104,46 @@ private fun Message(vm: AppViewModel, text: String, action: @Composable () -> Un
             Text(text, textAlign = TextAlign.Center)
             action()
         }
+    }
+}
+
+/** Erste Einrichtung. Was angehakt ist, wird gleich mitinstalliert. */
+@Composable
+private fun Setup(vm: AppViewModel) {
+    val available = remember { TerminalApp.entries.filterNot { it.isInstalled(vm.env.rootfs) } }
+    var chosen by rememberSaveable { mutableStateOf(emptyList<TerminalApp>()) }
+    Message(
+        vm,
+        "Für grafische Programme braucht Kali einmalig einen Grafikserver und eine " +
+            "Fensterverwaltung. Die Installation läuft im Terminal. Geh danach hierher zurück.",
+    ) {
+        if (available.isNotEmpty()) Column {
+            Text("Auf Wunsch gleich mitinstallieren:", fontWeight = FontWeight.Bold)
+            available.forEach { app ->
+                val checked = app in chosen
+                Row(
+                    Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox) {
+                        chosen = if (it) chosen + app else chosen - app
+                    }.padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked, onCheckedChange = null)
+                    AppLabel(app)
+                }
+            }
+        }
+        Button(onClick = {
+            vm.runInTerminal(TerminalApp.installCommand(chosen, DesktopManager.PACKAGES), execute = true)
+        }) { Text("Einrichten") }
+    }
+}
+
+@Composable
+private fun AppLabel(app: TerminalApp, prefix: String = "") {
+    Column {
+        Text(prefix + app.label, fontSize = 16.sp)
+        Text(app.info, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -163,15 +202,35 @@ private fun AppMenu(vm: AppViewModel, onLaunch: (DesktopApp) -> Unit) {
     val apps by produceState<List<DesktopApp>?>(null) {
         value = withContext(Dispatchers.IO) { installedDesktopApps(vm.env.rootfs) }
     }
+    val missing = remember { TerminalApp.entries.filterNot { it.isInstalled(vm.env.rootfs) } }
     LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         item {
             Text("Programme", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp))
         }
         items(apps.orEmpty(), key = { it.name }) { app ->
-            Text(
-                app.name, fontSize = 16.sp,
-                modifier = Modifier.fillMaxWidth().clickable { onLaunch(app) }.padding(16.dp, 14.dp),
-            )
+            Row(
+                Modifier.fillMaxWidth().clickable { onLaunch(app) }.padding(16.dp, 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    if (app.terminal) Icons.Filled.Terminal else Icons.Filled.DesktopWindows, null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(app.name, fontSize = 16.sp)
+            }
+        }
+        items(missing, key = { "install-${it.name}" }) { app ->
+            Row(
+                Modifier.fillMaxWidth().clickable {
+                    vm.runInTerminal(TerminalApp.installCommand(listOf(app)), execute = true)
+                }.padding(16.dp, 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Download, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                AppLabel(app, prefix = "Installieren: ")
+            }
         }
         item {
             Text(

@@ -2,13 +2,14 @@ package de.kalipocket.app.desktop
 
 import java.io.File
 
-/** Ein grafisches Programm aus dem Kali-Menü. */
-data class DesktopApp(val name: String, val command: String)
+/** Ein Programm für den Desktop. [terminal] heißt: Es läuft in einem Terminalfenster. */
+data class DesktopApp(val name: String, val command: String, val terminal: Boolean = false)
 
-/** Alle installierten grafischen Programme, alphabetisch. Reine Terminal-Programme fehlen. */
+/** Alle installierten grafischen Programme und die [TerminalApp]s, alphabetisch. */
 fun installedDesktopApps(rootfs: File): List<DesktopApp> =
     File(rootfs, "usr/share/applications").listFiles { f -> f.name.endsWith(".desktop") }.orEmpty()
         .mapNotNull { file -> runCatching { file.useLines(block = ::parseDesktopEntry) }.getOrNull() }
+        .plus(TerminalApp.entries.filter { it.isInstalled(rootfs) }.map { it.desktopApp(rootfs) })
         .distinctBy { it.name }
         .sortedBy { it.name.lowercase() }
 
