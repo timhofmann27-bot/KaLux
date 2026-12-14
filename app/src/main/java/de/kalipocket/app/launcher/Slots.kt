@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * Fünf feste Schnellstart-Felder in der Seitenleiste. Ab Werk leer.
+ * Sieben feste Schnellstart-Felder in der Seitenleiste. Ab Werk leer.
  * Jedes Feld hält höchstens eine Android-App.
  */
 class SlotStore(context: Context) {
@@ -43,7 +43,7 @@ class SlotStore(context: Context) {
     }
 
     companion object {
-        const val COUNT = 5
+        const val COUNT = 7
         private const val KEY = "slots"
     }
 }

@@ -12,6 +12,8 @@ import de.kalipocket.app.launcher.KaliFunction
 import de.kalipocket.app.launcher.LauncherMode
 import de.kalipocket.app.launcher.PinStore
 import de.kalipocket.app.launcher.SlotStore
+import de.kalipocket.app.tasks.TaskManager
+import de.kalipocket.app.terminal.TerminalTab
 import de.kalipocket.app.tools.ToolCategory
 import de.kalipocket.app.tools.installedPackages
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Installer, Terminal, Desktop, Packages, Tools, Settings, Apps, Vault, Onboarding, Servers, Files, Browser }
+enum class Screen { Home, Installer, Terminal, Desktop, Packages, Tools, Settings, Apps, Vault, Onboarding, Servers, Files, Browser, Tasks }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val kali = app as KaliApp
@@ -27,6 +29,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val installer = RootfsInstaller(env)
     val terminals = kali.terminals
     val desktop = kali.desktop
+    val tasks = kali.tasks
 
     var screen by mutableStateOf(
         when {
@@ -54,7 +57,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Angeheftete Einträge der Seitenleiste. */
     val pins = PinStore(app)
 
-    /** Fünf feste Schnellstart-Felder der Seitenleiste. */
+    /** Sieben feste Schnellstart-Felder der Seitenleiste. */
     val slots = SlotStore(app)
 
     /** Feld, für das die App-Übersicht gerade eine App auswählen lässt, sonst null. */
@@ -130,6 +133,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         terminals.enter(command, execute, newTab)
         terminalReturn = screen
         screen = Screen.Terminal
+    }
+
+    /** Öffnet einen Terminal-Tab aus dem Task-Manager. „Zurück“ führt wieder dorthin. */
+    fun openTerminalTab(tab: TerminalTab) {
+        terminals.select(tab)
+        sidebarOpen = false
+        terminalReturn = Screen.Tasks
+        screen = Screen.Terminal
+    }
+
+    /** Beenden-Aktionen laufen weiter, auch wenn der Task-Manager zwischendurch verlassen wird. */
+    fun runTask(block: suspend TaskManager.() -> Unit) {
+        viewModelScope.launch { tasks.block() }
     }
 
     suspend fun refreshPackages() {

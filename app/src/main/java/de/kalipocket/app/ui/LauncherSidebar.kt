@@ -29,11 +29,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -42,6 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -73,8 +76,8 @@ import kotlin.math.abs
 
 /**
  * Seitenleiste im Stil des Ubuntu-Touch-Launchers: oben das Logo für die
- * App-Übersicht, darunter die angehefteten Kali-Funktionen und fünf
- * Schnellstart-Felder für Android-Apps, unten die Einstellungen.
+ * App-Übersicht, darunter die angehefteten Kali-Funktionen und sieben
+ * Schnellstart-Felder für Android-Apps, unten Task-Manager und Einstellungen.
  * Auf dem Startbildschirm immer sichtbar, sonst per Wisch vom linken Rand.
  */
 @Composable
@@ -114,11 +117,36 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
                 for (index in 0 until SlotStore.COUNT) QuickSlot(vm, index)
             }
             Spacer(Modifier.height(10.dp))
+            TasksButton(vm)
+            Spacer(Modifier.height(10.dp))
             SidebarButton(onClick = { vm.open(Screen.Settings) }, label = "Einstellungen") {
                 Icon(KpIcons.Settings, null, tint = colors.onSurface, modifier = Modifier.size(24.dp))
             }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.outlineVariant))
+    }
+}
+
+/** Task-Manager mit Zahl: offene Terminals, Desktop und Hintergrund-Prozesse. */
+@Composable
+private fun TasksButton(vm: AppViewModel) {
+    val colors = MaterialTheme.colorScheme
+    LaunchedEffect(Unit) { vm.tasks.watch(intervalMs = 4_000) }
+    val count = vm.tasks.count
+    Box {
+        SidebarButton(
+            onClick = { vm.open(Screen.Tasks) },
+            label = if (count == 0) "Task-Manager" else "Task-Manager, $count offen",
+        ) { Icon(KpIcons.Tasks, null, tint = colors.onSurface, modifier = Modifier.size(24.dp)) }
+        if (count > 0) {
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(18.dp)
+                    .clip(CircleShape).background(colors.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(if (count > 9) "9+" else "$count", fontSize = 10.sp, color = colors.onPrimary, lineHeight = 10.sp)
+            }
+        }
     }
 }
 

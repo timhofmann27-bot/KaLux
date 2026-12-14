@@ -6,6 +6,7 @@ import de.kalipocket.app.kali.KaliEnvironment
 import de.kalipocket.app.panic.PanicAction
 import de.kalipocket.app.service.KaliService
 import de.kalipocket.app.status.StatusMonitor
+import de.kalipocket.app.tasks.TaskManager
 import de.kalipocket.app.terminal.TerminalManager
 import de.kalipocket.app.vault.VaultManager
 
@@ -14,6 +15,7 @@ class KaliApp : Application() {
     val env by lazy { KaliEnvironment(this) }
     val terminals by lazy { TerminalManager(this, env) { KaliService.update(this) } }
     val desktop by lazy { DesktopManager(this, env) { KaliService.update(this) } }
+    val tasks by lazy { TaskManager(terminals, desktop) }
     val vault by lazy { VaultManager(this, env) }
     val status by lazy { StatusMonitor(this) }
     val panic by lazy { PanicAction(this) }
