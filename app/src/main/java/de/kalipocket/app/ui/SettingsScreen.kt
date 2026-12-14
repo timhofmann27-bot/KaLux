@@ -1,7 +1,6 @@
 package de.kalipocket.app.ui
 
 import android.annotation.SuppressLint
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -85,9 +84,11 @@ fun SettingsScreen(vm: AppViewModel) {
             done = batteryFree,
         ) { requestBatteryExemption(context) }
         SettingCard(
-            "3. HyperOS-Energiesparen", "Wähle dort „Keine Beschränkungen“. Den Stand kann die App nicht auslesen.",
+            "3. HyperOS-Energiesparen",
+            "Öffnet die App-Info. Tippe dort auf den Akku-Eintrag und wähle „Keine Beschränkungen“. " +
+                "Den Stand kann die App nicht auslesen.",
             done = null,
-        ) { openHyperOsBattery(context) }
+        ) { openFirst(context) }
         SettingCard(
             "4. In der App-Übersicht sperren",
             "Öffne die letzten Apps, halte KaliPocket gedrückt und tippe auf das Schloss. " +
@@ -169,10 +170,3 @@ private fun openNotificationSettings(context: Context) = openFirst(
 @SuppressLint("BatteryLife")
 private fun requestBatteryExemption(context: Context) =
     openFirst(context, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri(context)))
-
-private fun openHyperOsBattery(context: Context) = openFirst(
-    context,
-    Intent().setComponent(
-        ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
-    ).putExtra("package_name", context.packageName).putExtra("package_label", "KaliPocket"),
-)
