@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+# proot-Binaries werden beim Build automatisch geladen
+app/src/main/jniLibs/
+# lokale Claude-Code-Einstellungen
+.claude/settings.local.json
