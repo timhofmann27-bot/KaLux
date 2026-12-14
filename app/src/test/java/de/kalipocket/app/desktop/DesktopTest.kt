@@ -65,10 +65,12 @@ class DesktopTest {
             File(rootfs, "usr/local/bin").apply { mkdirs() }.resolve("openclaw").createNewFile()
             val start = TerminalApp.OpenClaw.desktopApp(rootfs).command
             assertTrue(start.contains("kalipocket-pidns"))
-            assertTrue(start.endsWith("openclaw; exec bash -l'"))
+            assertTrue(start.contains("openclaw gateway run"))
+            assertTrue(start.endsWith("; openclaw; exec bash -l'"))
             // Ein weiteres einfaches Anführungszeichen würde den Befehl für bash -lc zerreißen.
             assertEquals(2, start.count { it == '\'' })
             assertTrue(TerminalApp.installCommand(listOf(TerminalApp.OpenClaw)).contains("kalipocket-pidns"))
+            assertTrue(!TerminalApp.installCommand(listOf(TerminalApp.OpenClaw)).contains("gateway run"))
             assertTrue(!TerminalApp.installCommand(listOf(TerminalApp.OpenCode)).contains("kalipocket-pidns"))
         } finally {
             rootfs.deleteRecursively()

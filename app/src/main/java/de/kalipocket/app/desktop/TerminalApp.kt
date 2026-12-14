@@ -15,12 +15,15 @@ enum class TerminalApp(
     private val npmScripts: List<String> = emptyList(),
     /** Anpassung an Android, läuft nach der Installation und vor jedem Start. Ohne einfache Anführungszeichen. */
     private val fix: String? = null,
+    /** Läuft nur vor dem Start vom Desktop. Ohne einfache Anführungszeichen. */
+    private val beforeStart: String? = null,
 ) {
     OpenCode("OpenCode", "opencode", "@opencode/cli", "KI-Assistent zum Programmieren, etwa 500 MB"),
     OpenClaw(
         "OpenClaw", "openclaw", "openclaw", "KI-Agent mit vollem Zugriff auf dieses Kali, etwa 750 MB",
         listOf("esbuild", "protobufjs", "@google/genai"),
         OPENCLAW_FIX,
+        OPENCLAW_GATEWAY,
     );
 
     fun isInstalled(rootfs: File) = hasProgram(rootfs, program)
@@ -28,7 +31,8 @@ enum class TerminalApp(
     /** Danach bleibt eine Shell offen, sonst verschwänden Fehlermeldungen mit dem Fenster. */
     fun desktopApp(rootfs: File): DesktopApp {
         val terminal = if (hasProgram(rootfs, "alacritty")) "alacritty" else "xterm"
-        return DesktopApp(label, "$terminal -e bash -lc '${fix?.let { "$it; " }.orEmpty()}$program; exec bash -l'", terminal = true)
+        val steps = listOfNotNull(fix, beforeStart, program, "exec bash -l").joinToString("; ")
+        return DesktopApp(label, "$terminal -e bash -lc '$steps'", terminal = true)
     }
 
     companion object {
@@ -69,3 +73,17 @@ private const val OPENCLAW_FIX =
         "grep -rqs PROOT_PIDNS_FALLBACK \$d/dist/infra || " +
         "grep -rl /proc/self/ns/pid \$d/dist | xargs -r sed -i s,/proc/self/ns/pid,\$l,g; " +
         "touch \$d/.kalipocket; }"
+
+/**
+ * OpenClaw spricht nach der Einrichtung mit seinem Hintergrunddienst (Gateway). Den startet sonst
+ * systemd, das es unter proot nicht gibt. Darum startet ihn hier das Desktop-Symbol, falls auf dem
+ * Standardport niemand antwortet, und wartet, bis er bereit ist oder sich beendet hat.
+ * Der Dienst läuft weiter, wenn das Fenster zugeht, und endet mit dem Desktop.
+ */
+private const val OPENCLAW_GATEWAY =
+    "up() { (exec 3<>/dev/tcp/127.0.0.1/18789) 2>/dev/null; }; " +
+        "if grep -qs \"\\\"mode\\\": *\\\"local\\\"\" ~/.openclaw/openclaw.json && ! up; then " +
+        "echo \"OpenClaw-Dienst startet, das dauert bis zu zwei Minuten ...\"; " +
+        "mkdir -p ~/.openclaw/logs; " +
+        "setsid nohup openclaw gateway run >>~/.openclaw/logs/gateway.out.log 2>&1 </dev/null & " +
+        "for i in {1..240}; do up && break; kill -0 $! 2>/dev/null || break; sleep 1; done; fi"

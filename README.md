@@ -48,6 +48,7 @@ So ist die App grundsätzlich aufgebaut: vorne das Standardvorgehen, alles Weite
 3. Weitere Programme kommen per apt dazu, z. B. `apt install -y firefox-esr`, und stehen danach in der Liste.
 4. OpenCode und OpenClaw lassen sich beim Einrichten anhaken oder später in der Programmliste installieren (über npm).
    OpenClaw passt die App dabei an Android an, weil dem Kernel `/proc/self/ns/pid` fehlt und es sich sonst selbst aussperrt.
+   Das Symbol von OpenClaw startet auch dessen Hintergrunddienst (Gateway), falls er nicht läuft.
    Beide starten in einem Terminalfenster.
 
 Das Finger- oder Maussymbol in der oberen Leiste wechselt den Touch-Modus, die Wahl bleibt gespeichert:
