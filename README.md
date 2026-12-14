@@ -41,7 +41,12 @@ Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien f�
 2. Zurück zum **Desktop** → **Desktop starten** → Programm aus der Liste antippen.
 3. Weitere Programme kommen per apt dazu, z. B. `apt install -y firefox-esr`, und stehen danach in der Liste.
 
-Tippen = Klick, lange drücken = Rechtsklick, ziehen = ziehen mit gedrückter Taste, zwei Finger = scrollen.
+Das Finger- oder Maussymbol in der oberen Leiste wechselt den Touch-Modus, die Wahl bleibt gespeichert:
+
+- **Touch:** Tippen = Klick an der Stelle, Wischen = scrollen.
+- **Trackpad:** Wischen = Mauszeiger bewegen, Tippen = Klick an der Zeigerstelle, zwei Finger = scrollen.
+
+In beiden Modi: lange drücken = Rechtsklick, lange drücken und ziehen = ziehen mit gedrückter linker Taste.
 **FENSTER** wechselt zwischen offenen Programmen. Das Vollbild verlässt die Zurück-Geste.
 Grafische Programme aus dem Terminal erscheinen ebenfalls auf dem Desktop, solange er läuft.
 

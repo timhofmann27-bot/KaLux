@@ -22,14 +22,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import kotlin.math.abs
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
- * Zeigt den Kali-Desktop und macht aus Fingern eine Maus:
- * Tippen = Linksklick, lange drücken = Rechtsklick, ziehen = ziehen mit
- * gedrückter Taste, zwei Finger = scrollen.
+ * Zeigt den Kali-Desktop und reicht Finger, Maus und Tastatur weiter.
+ * Was Finger bewirken, bestimmt der [TouchMode].
  */
 class DesktopView(context: Context, private val desktop: DesktopManager) : View(context) {
     private val prefs = context.getSharedPreferences("desktop", Context.MODE_PRIVATE)
@@ -47,8 +44,29 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
     private var desktopWidth = 0
     private var desktopHeight = 0
     private var offsetY = 0f
+        set(value) { field = value; gestures.offsetY = value }
+
+    private val gestures = TouchGestures(
+        slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat(),
+        scrollStep = SCROLL_STEP_DP * density,
+        doubleTapMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
+        pointer = desktop::pointer,
+    )
+
+    var touchMode by mutableStateOf(
+        TouchMode.entries.find { it.name == prefs.getString("touchMode", null) } ?: TouchMode.Touch
+    )
+        private set
+
+    fun switchTouchMode() {
+        removeCallbacks(longPress)
+        touchMode = if (touchMode == TouchMode.Touch) TouchMode.Trackpad else TouchMode.Touch
+        gestures.mode = touchMode
+        prefs.edit().putString("touchMode", touchMode.name).apply()
+    }
 
     init {
+        gestures.mode = touchMode
         isFocusable = true
         isFocusableInTouchMode = true
         keepScreenOn = true
@@ -78,7 +96,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
         // Tastatur und Drehen ändern die Größe in vielen kleinen Schritten.
         removeCallbacks(fit)
         postDelayed(fit, if (oldw == 0) 0 else 250)
-        keepVisible(lastY)
+        keepVisible(gestures.y)
     }
 
     private val fit = Runnable { fitDesktop() }
@@ -89,6 +107,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
      */
     private fun fitDesktop() {
         if (width == 0 || height == 0) return
+        val first = desktopWidth == 0
         val w = (width / zoom).roundToInt()
         val keyboardOpen = ViewCompat.getRootWindowInsets(this)?.isVisible(WindowInsetsCompat.Type.ime()) == true
         val h = (height / zoom).roundToInt().let { if (keyboardOpen) maxOf(it, desktopHeight) else it }
@@ -97,7 +116,11 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
             desktopHeight = h
             desktop.resize(w, h)
         }
-        keepVisible(lastY)
+        gestures.zoom = zoom
+        gestures.width = w
+        gestures.height = h
+        if (first && touchMode == TouchMode.Trackpad) gestures.center() // sonst sucht man den Zeiger
+        keepVisible(gestures.y)
     }
 
     /** Verschiebt das Bild so, dass die Desktop-Zeile [y] zu sehen ist. */
@@ -105,6 +128,18 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
         val hidden = maxOf(0f, desktopHeight * zoom - height)
         offsetY = (y * zoom - height + 48 * density).coerceIn(0f, hidden)
         invalidate()
+    }
+
+    /** Schiebt das Bild bei offener Tastatur nur so weit, dass der Zeiger zu sehen bleibt. */
+    private fun followPointer() {
+        val top = gestures.y * zoom
+        val margin = 48 * density
+        val hidden = maxOf(0f, desktopHeight * zoom - height)
+        val target = offsetY.coerceAtMost(top - margin).coerceAtLeast(top + margin - height).coerceIn(0f, hidden)
+        if (target != offsetY) {
+            offsetY = target
+            invalidate()
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -118,40 +153,13 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
 
     // --- Finger und Maus ---
 
-    private enum class Gesture { None, Pending, Drag, Scroll }
-
-    private val slop = ViewConfiguration.get(context).scaledTouchSlop
-    private var gesture = Gesture.None
-    private var startX = 0f
-    private var startY = 0f
-    private var scrollY = 0f
-    private var lastX = 0
-    private var lastY = 0
-    private var lastTapTime = 0L
-
     private val longPress = Runnable {
-        if (gesture != Gesture.Pending) return@Runnable
-        gesture = Gesture.None
-        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        move(startX, startY)
-        click(RIGHT)
-    }
-
-    private fun move(x: Float, y: Float, buttons: Int = 0) {
-        lastX = (x / zoom).toInt()
-        lastY = ((y + offsetY) / zoom).toInt()
-        desktop.pointer(lastX, lastY, buttons)
-    }
-
-    private fun click(button: Int) {
-        desktop.pointer(lastX, lastY, button)
-        desktop.pointer(lastX, lastY, 0)
+        if (gestures.longPress()) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
 
     private fun cancelGesture() {
         removeCallbacks(longPress)
-        if (gesture == Gesture.Drag) desktop.pointer(lastX, lastY, 0)
-        gesture = Gesture.None
+        gestures.cancel()
     }
 
     @SuppressLint("ClickableViewAccessibility") // Das Bild selbst kennt keine Bedienelemente
@@ -160,76 +168,46 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 requestFocus()
-                gesture = Gesture.Pending
-                startX = event.x
-                startY = event.y
+                removeCallbacks(longPress)
+                gestures.down(event.x, event.y)
                 postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 cancelGesture()
-                if (event.pointerCount == 2) {
-                    gesture = Gesture.Scroll
-                    scrollY = event.getY(0)
-                    move(event.getX(0), event.getY(0))
-                }
+                if (event.pointerCount == 2) gestures.secondFinger(event.getX(0), event.getY(0))
             }
-            MotionEvent.ACTION_MOVE -> onMove(event)
+            MotionEvent.ACTION_MOVE -> {
+                gestures.move(event.x, event.y)
+                if (!gestures.pending) removeCallbacks(longPress)
+                if (touchMode == TouchMode.Trackpad) followPointer()
+            }
+            // Der verbleibende Finger liegt woanders und würde sonst einen Sprung auslösen.
+            MotionEvent.ACTION_POINTER_UP -> cancelGesture()
             MotionEvent.ACTION_UP -> {
-                if (gesture == Gesture.Pending) tap(event.eventTime)
-                cancelGesture()
+                removeCallbacks(longPress)
+                gestures.up(event.eventTime)
             }
             MotionEvent.ACTION_CANCEL -> cancelGesture()
         }
         return true
     }
 
-    private fun onMove(event: MotionEvent) {
-        when (gesture) {
-            Gesture.Pending -> if (hypot(event.x - startX, event.y - startY) > slop) {
-                removeCallbacks(longPress)
-                gesture = Gesture.Drag
-                move(startX, startY)
-                move(startX, startY, LEFT)
-                move(event.x, event.y, LEFT)
-            }
-            Gesture.Drag -> move(event.x, event.y, LEFT)
-            Gesture.Scroll -> {
-                val step = SCROLL_STEP_DP * density
-                while (abs(event.getY(0) - scrollY) >= step) {
-                    val down = event.getY(0) > scrollY
-                    click(if (down) WHEEL_UP else WHEEL_DOWN)
-                    scrollY += if (down) step else -step
-                }
-            }
-            Gesture.None -> Unit
-        }
-    }
-
-    private fun tap(time: Long) {
-        // Beim Doppeltippen trifft der Finger nie genau dieselbe Stelle, X11 verlangt das aber.
-        val x = (startX / zoom).toInt()
-        val y = ((startY + offsetY) / zoom).toInt()
-        val near = hypot((x - lastX).toFloat(), (y - lastY).toFloat()) * zoom < slop * 3
-        if (!near || time - lastTapTime > ViewConfiguration.getDoubleTapTimeout()) move(startX, startY)
-        lastTapTime = time
-        click(LEFT)
-    }
-
     private fun onMouse(event: MotionEvent): Boolean {
         val state = event.buttonState
         var buttons = 0
-        if (state and MotionEvent.BUTTON_PRIMARY != 0) buttons = buttons or LEFT
-        if (state and MotionEvent.BUTTON_TERTIARY != 0) buttons = buttons or MIDDLE
-        if (state and MotionEvent.BUTTON_SECONDARY != 0) buttons = buttons or RIGHT
-        move(event.x, event.y, buttons)
+        if (state and MotionEvent.BUTTON_PRIMARY != 0) buttons = buttons or TouchGestures.LEFT
+        if (state and MotionEvent.BUTTON_TERTIARY != 0) buttons = buttons or TouchGestures.MIDDLE
+        if (state and MotionEvent.BUTTON_SECONDARY != 0) buttons = buttons or TouchGestures.RIGHT
+        gestures.moveTo(event.x, event.y, buttons)
         return true
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
         if (!event.isFromSource(InputDevice.SOURCE_MOUSE)) return super.onGenericMotionEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_SCROLL) {
-            move(event.x, event.y)
-            click(if (event.getAxisValue(MotionEvent.AXIS_VSCROLL) > 0) WHEEL_UP else WHEEL_DOWN)
+            gestures.moveTo(event.x, event.y)
+            val up = event.getAxisValue(MotionEvent.AXIS_VSCROLL) > 0
+            gestures.click(if (up) TouchGestures.WHEEL_UP else TouchGestures.WHEEL_DOWN)
             return true
         }
         return onMouse(event)
@@ -318,11 +296,6 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
     }
 
     private companion object {
-        const val LEFT = 1
-        const val MIDDLE = 2
-        const val RIGHT = 4
-        const val WHEEL_UP = 8
-        const val WHEEL_DOWN = 16
         const val SCROLL_STEP_DP = 20f
     }
 }

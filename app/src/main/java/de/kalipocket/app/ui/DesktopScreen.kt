@@ -1,6 +1,7 @@
 package de.kalipocket.app.ui
 
 import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +21,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Button
@@ -52,6 +55,7 @@ import de.kalipocket.app.desktop.DesktopManager
 import de.kalipocket.app.desktop.DesktopState
 import de.kalipocket.app.desktop.DesktopView
 import de.kalipocket.app.desktop.Keysyms
+import de.kalipocket.app.desktop.TouchMode
 import de.kalipocket.app.desktop.installedDesktopApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -79,7 +83,8 @@ fun DesktopScreen(vm: AppViewModel) {
             else -> Message(
                 vm,
                 (state as? DesktopState.Failed)?.let { "Der Desktop wurde beendet. ${it.message}" }
-                    ?: "Tippen = Klick, lange drücken = Rechtsklick, zwei Finger = scrollen.",
+                    ?: "Oben in der Leiste wechselst du zwischen Touch (Wischen scrollt) und Trackpad " +
+                        "(Wischen bewegt den Mauszeiger).",
             ) { Button(onClick = desktop::start) { Text("Desktop starten") } }
         }
     }
@@ -120,6 +125,13 @@ private fun RunningDesktop(vm: AppViewModel) {
                 BarButton(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") { leave() }
                 BarButton(Icons.Filled.Apps, "Programme") { view?.hideKeyboard(); showApps = !showApps }
                 Spacer(Modifier.weight(1f))
+                view?.let { v ->
+                    val touch = v.touchMode == TouchMode.Touch
+                    BarButton(if (touch) Icons.Filled.TouchApp else Icons.Filled.Mouse, "Touch oder Trackpad") {
+                        v.switchTouchMode()
+                        Toast.makeText(v.context, v.touchMode.help, Toast.LENGTH_LONG).show()
+                    }
+                }
                 BarButton(Icons.Filled.ZoomOut, "Kleiner") { view?.changeZoom(larger = false) }
                 BarButton(Icons.Filled.ZoomIn, "Größer") { view?.changeZoom(larger = true) }
                 BarButton(Icons.Filled.Keyboard, "Tastatur") { view?.showKeyboard() }
