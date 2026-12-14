@@ -1,0 +1,9 @@
+<resources>
+    <!-- Im Vollbild bis in den Kamerabereich zeichnen, sonst bleibt oben ein schwarzer Streifen. -->
+    <style name="Theme.KaliPocket" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

@@ -26,7 +26,9 @@ import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
 import de.kalipocket.app.ui.OnboardingScreen
 import de.kalipocket.app.ui.SettingsScreen
-import de.kalipocket.app.ui.SwipeUpToApps
+import de.kalipocket.app.ui.LauncherSidebar
+import de.kalipocket.app.ui.PanicButton
+import de.kalipocket.app.ui.SecurityStatusBar
 import de.kalipocket.app.ui.TerminalScreen
 import de.kalipocket.app.ui.ToolsScreen
 import de.kalipocket.app.ui.VaultScreen
@@ -46,10 +48,9 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = vm.launcherMode && (vm.screen == Screen.Home || !vm.kaliInstalled)) {}
                 LaunchedEffect(vm.launcherMode) { applySystemBars() }
                 BackHandler(enabled = vm.sidebarOpen) { vm.sidebarOpen = false }
-                // Seitenleiste per Wisch vom linken Rand, nicht auf dem Desktop (Trackpad).
-                // Sobald der neue Startbildschirm die Leiste fest zeigt, dort ebenfalls aus:
-                // HomeScreen(vm, onOpenApps = { vm.open(Screen.Apps) }, sidebar = { LauncherSidebar(vm) })
-                val edgeSwipe = vm.kaliInstalled && vm.screen != Screen.Desktop
+                // Seitenleiste per Wisch vom linken Rand. Nicht auf dem Desktop (Trackpad)
+                // und nicht auf Home, dort ist sie fest sichtbar.
+                val edgeSwipe = vm.kaliInstalled && vm.screen != Screen.Desktop && vm.screen != Screen.Home
                 EdgeSidebarHost(vm, enabled = edgeSwipe) {
                     AnimatedContent(
                         targetState = vm.screen,
@@ -57,8 +58,14 @@ class MainActivity : ComponentActivity() {
                         label = "screen",
                     ) { screen ->
                         when (screen) {
-                            // Hochwischen öffnet die App-Übersicht (bis der neue Startbildschirm drin ist).
-                            Screen.Home -> SwipeUpToApps({ vm.open(Screen.Apps) }) { HomeScreen(vm) }
+                            Screen.Home -> HomeScreen(
+                                vm,
+                                onOpenApps = { vm.open(Screen.Apps) },
+                                onOpenVault = { vm.open(Screen.Vault) },
+                                statusBar = { SecurityStatusBar() },
+                                safetyButton = { PanicButton() },
+                                sidebar = { LauncherSidebar(vm) },
+                            )
                             Screen.Installer -> InstallerScreen(vm)
                             Screen.Terminal -> TerminalScreen(vm)
                             Screen.Desktop -> DesktopScreen(vm)

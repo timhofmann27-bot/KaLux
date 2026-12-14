@@ -15,15 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -46,9 +38,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.KaliApp
-import de.kalipocket.app.Screen
-import de.kalipocket.app.status.ScanSchedule
-import de.kalipocket.app.status.StatusViewModel
+import de.kalipocket.app.ui.components.KpCard
+import de.kalipocket.app.ui.components.ScreenHeader
 
 /** Einstellungen mit Akku-Assistent, damit HyperOS laufende Befehle nicht anhält. */
 @Composable
@@ -67,24 +58,12 @@ fun SettingsScreen(vm: AppViewModel) {
 
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState()).padding(16.dp),
+            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
-            Text("Einstellungen", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        }
+        ScreenHeader("Einstellungen", vm::back, horizontalPadding = 0.dp)
 
-        // Vorläufiger Platz, bis der neue Startbildschirm Statusleiste, Knopf und Tresor-Kachel zeigt.
-        Text("Sicherheit", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        SecurityStatusBar()
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PanicButton()
-            OutlinedButton(onClick = { vm.open(Screen.Vault) }) { Text("Tresor") }
-        }
-        PortScanSetting()
-
-        Text("Im Hintergrund weiterlaufen", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Im Hintergrund weiterlaufen", style = MaterialTheme.typography.titleMedium)
         Text(
             "Solange ein Terminal offen ist, hält eine Benachrichtigung KaliPocket wach. " +
                 "Damit HyperOS die App trotzdem nicht anhält, geh diese Schritte einmal durch.",
@@ -110,7 +89,7 @@ fun SettingsScreen(vm: AppViewModel) {
                 "Dann beendet „Alle schließen“ die App nicht.",
             done = null,
         )
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        KpCard {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Bei ausgeschaltetem Bildschirm weiterrechnen", fontWeight = FontWeight.Bold)
@@ -123,10 +102,10 @@ fun SettingsScreen(vm: AppViewModel) {
             }
         }
 
-        Text("Erweitert", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+        Text("Erweitert", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
         LauncherSettings(vm)
 
-        Text("Kali", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+        Text("Kali", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
         OutlinedButton(onClick = { confirmReinstall = true }) { Text("Kali neu installieren") }
     }
 
@@ -148,7 +127,7 @@ fun SettingsScreen(vm: AppViewModel) {
 /** [done] ist null, wenn die App den Stand nicht auslesen kann. */
 @Composable
 private fun SettingCard(title: String, text: String, done: Boolean?, onOpen: (() -> Unit)? = null) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    KpCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 if (done == true) "✓ $title" else title,

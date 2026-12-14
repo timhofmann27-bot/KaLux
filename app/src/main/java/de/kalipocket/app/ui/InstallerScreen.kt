@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,7 +28,8 @@ import androidx.compose.ui.unit.sp
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.Screen
 import de.kalipocket.app.kali.InstallState
-import de.kalipocket.app.ui.theme.KaliBlue
+import de.kalipocket.app.ui.icons.KpIcons
+import de.kalipocket.app.ui.theme.Accent
 
 /** Erster Start: Kali herunterladen, entpacken, einrichten. */
 @Composable
@@ -46,8 +45,8 @@ fun InstallerScreen(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Spacer(Modifier.height(40.dp))
-        Icon(Icons.Filled.Security, null, tint = KaliBlue, modifier = Modifier.size(72.dp))
-        Text("KaliPocket einrichten", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Icon(KpIcons.Mark, null, tint = Accent, modifier = Modifier.size(72.dp))
+        Text("KaliPocket einrichten", style = MaterialTheme.typography.headlineMedium)
         Text(
             "Beim ersten Start wird ein schlankes Kali Linux (ca. 150 MB Download, " +
                 "ca. 700 MB entpackt) in die App geladen. Root ist nicht nötig. " +

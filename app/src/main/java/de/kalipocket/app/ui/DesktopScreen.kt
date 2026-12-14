@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -92,7 +97,7 @@ fun DesktopScreen(vm: AppViewModel) {
 @Composable
 private fun Message(vm: AppViewModel, text: String, action: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
             Text("Desktop", fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
@@ -158,7 +163,7 @@ private fun RunningDesktop(vm: AppViewModel) {
     Column(Modifier.fillMaxSize().imePadding()) {
         if (!fullscreen) {
             Row(
-                Modifier.fillMaxWidth().background(BarBackground).padding(top = 8.dp),
+                Modifier.fillMaxWidth().background(BarBackground).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BarButton(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") { leave() }

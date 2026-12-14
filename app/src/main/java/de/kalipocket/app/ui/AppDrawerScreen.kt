@@ -28,12 +28,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +54,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import de.kalipocket.app.AppViewModel
+import de.kalipocket.app.ui.components.ScreenHeader
 import de.kalipocket.app.launcher.AndroidApp
 import de.kalipocket.app.launcher.AppIcons
 import de.kalipocket.app.launcher.Pin
@@ -114,10 +112,7 @@ fun AppDrawerScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding().imePadding().padding(horizontal = 20.dp),
     ) {
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
-            Text("Apps", fontSize = 32.sp, fontWeight = FontWeight.Light)
-        }
+        ScreenHeader("Apps", vm::back, horizontalPadding = 0.dp)
         SearchPill(
             query, { query = it },
             onGo = { shown.firstOrNull()?.let(::start) },
@@ -157,7 +152,7 @@ private fun SearchPill(query: String, onChange: (String) -> Unit, onGo: () -> Un
     Row(
         modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp))
             .background(colors.surface)
-            .border(1.dp, colors.outlineVariant, RoundedCornerShape(24.dp))
+            .border(1.dp, colors.outline, RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

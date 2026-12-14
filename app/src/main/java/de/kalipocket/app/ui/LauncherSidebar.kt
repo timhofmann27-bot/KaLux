@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -30,12 +35,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.DesktopWindows
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -64,6 +63,7 @@ import de.kalipocket.app.launcher.KaliFunction
 import de.kalipocket.app.launcher.Pin
 import de.kalipocket.app.launcher.launchApp
 import de.kalipocket.app.launcher.loadAndroidApp
+import de.kalipocket.app.ui.icons.KpIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -79,14 +79,15 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxHeight()) {
         Column(
             Modifier.width(76.dp).fillMaxHeight().background(colors.surface.copy(alpha = 0.72f))
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
                 .padding(top = 18.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             SidebarButton(onClick = { vm.open(Screen.Apps) }, label = "Alle Apps", plain = true) {
-                Icon(Icons.Filled.Apps, null, tint = colors.primary, modifier = Modifier.size(28.dp))
+                Icon(KpIcons.Mark, null, tint = colors.primary, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.width(28.dp).height(1.dp).background(colors.outlineVariant))
+            Box(Modifier.width(28.dp).height(1.dp).background(colors.outline))
             Spacer(Modifier.height(10.dp))
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -106,10 +107,10 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(10.dp))
             SidebarButton(onClick = { vm.open(Screen.Settings) }, label = "Einstellungen") {
-                Icon(Icons.Filled.Settings, null, tint = colors.onSurface, modifier = Modifier.size(24.dp))
+                Icon(KpIcons.Settings, null, tint = colors.onSurface, modifier = Modifier.size(24.dp))
             }
         }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(colors.outlineVariant))
+        Box(Modifier.width(1.dp).fillMaxHeight().background(colors.outline))
     }
 }
 
@@ -148,7 +149,7 @@ private fun SidebarButton(
                 .then(
                     if (plain) Modifier
                     else Modifier.background(colors.surfaceVariant)
-                        .border(1.dp, if (pressed) colors.primary else colors.outlineVariant, shape),
+                        .border(1.dp, if (pressed) colors.primary else colors.outline, shape),
                 )
                 .combinedClickable(
                     interactionSource = interaction,
@@ -170,9 +171,9 @@ private fun SidebarButton(
 
 private val KaliFunction.icon: ImageVector
     get() = when (this) {
-        KaliFunction.Terminal -> Icons.Filled.Terminal
-        KaliFunction.Desktop -> Icons.Filled.DesktopWindows
-        KaliFunction.Tools -> Icons.Filled.MenuBook
+        KaliFunction.Terminal -> KpIcons.Terminal
+        KaliFunction.Desktop -> KpIcons.Desktop
+        KaliFunction.Tools -> KpIcons.Guide
     }
 
 /**
