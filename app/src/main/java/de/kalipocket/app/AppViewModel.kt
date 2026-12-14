@@ -64,7 +64,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var launcherMode by mutableStateOf(LauncherMode.isEnabled(app))
         private set
 
-    fun setLauncherMode(on: Boolean) {
+    fun switchLauncherMode(on: Boolean) {
         val context = getApplication<Application>()
         if (on) LauncherMode.enable(context) else LauncherMode.disable(context)
         launcherMode = on

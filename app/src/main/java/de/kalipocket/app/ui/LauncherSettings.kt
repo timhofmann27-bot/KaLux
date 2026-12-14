@@ -45,7 +45,7 @@ fun LauncherSettings(vm: AppViewModel) {
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Switch(vm.launcherMode, { vm.setLauncherMode(it) })
+                Switch(vm.launcherMode, { vm.switchLauncherMode(it) })
             }
             if (vm.launcherMode) {
                 Text(
@@ -56,7 +56,7 @@ fun LauncherSettings(vm: AppViewModel) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!isDefault) OutlinedButton(onClick = { LauncherMode.chooseDefault(context) }) { Text("Auswählen") }
-                    OutlinedButton(onClick = { vm.setLauncherMode(false) }) { Text("Zurück zum Xiaomi-Startbildschirm") }
+                    OutlinedButton(onClick = { vm.switchLauncherMode(false) }) { Text("Zurück zum Xiaomi-Startbildschirm") }
                 }
             }
         }

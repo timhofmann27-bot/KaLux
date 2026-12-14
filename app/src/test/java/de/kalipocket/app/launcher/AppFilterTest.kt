@@ -14,7 +14,7 @@ class AppFilterTest {
             filterApps(listOf(app("Chrome")), "hr").map { it.label })
 
     @Test fun trefferAmAnfangVorTrefferInDerMitte() =
-        assertEquals(listOf("Maps", "Google Maps", "Kamera"), filterApps(listOf(app("Kamera"), app("Maps"), app("Google Maps")), "ma").map { it.label })
+        assertEquals(listOf("Maps", "Google Maps", "Thema"), filterApps(listOf(app("Thema"), app("Maps"), app("Google Maps")), "ma").map { it.label })
 
     @Test fun zweitesWortZaehltAlsWortanfang() =
         assertEquals(listOf("Google Maps"), filterApps(apps, "maps").map { it.label })
