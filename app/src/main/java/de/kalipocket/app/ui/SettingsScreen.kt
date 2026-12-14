@@ -60,12 +60,13 @@ fun SettingsScreen(vm: AppViewModel) {
         notifications = areNotificationsOn(context)
     }
 
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    // Kopfzeile bleibt stehen, nur der Inhalt darunter scrollt.
+    ScreenHeader("Einstellungen", vm::back)
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenHeader("Einstellungen", vm::back, horizontalPadding = 0.dp)
 
         Text("Im Hintergrund weiterlaufen", style = MaterialTheme.typography.titleMedium)
         Text(
@@ -108,9 +109,15 @@ fun SettingsScreen(vm: AppViewModel) {
 
         Text("Erweitert", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
         LauncherSettings(vm)
+        KpCard {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PortScanSetting()
+            }
+        }
 
         Text("Kali", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
         OutlinedButton(onClick = { confirmReinstall = true }) { Text("Kali neu installieren") }
+    }
     }
 
     if (confirmReinstall) {

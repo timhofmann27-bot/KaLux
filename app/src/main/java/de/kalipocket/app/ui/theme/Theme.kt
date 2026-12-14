@@ -68,8 +68,9 @@ private val colors = darkColorScheme(
     surfaceContainer = Surface1,
     surfaceContainerHigh = Surface2,
     surfaceContainerHighest = Color(0xFF1B212B),
-    outline = Hairline,
-    outlineVariant = Color(0xFF1A2029),
+    // Kräftig genug für ausgeschaltete Schalter und Feldränder; feine Linien nutzen outlineVariant.
+    outline = Color(0xFF4A5668),
+    outlineVariant = Hairline,
     error = Danger,
     onError = Ink,
 )

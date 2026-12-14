@@ -87,7 +87,7 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
                 Icon(KpIcons.Mark, null, tint = colors.primary, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.width(28.dp).height(1.dp).background(colors.outline))
+            Box(Modifier.width(28.dp).height(1.dp).background(colors.outlineVariant))
             Spacer(Modifier.height(10.dp))
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -110,7 +110,7 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
                 Icon(KpIcons.Settings, null, tint = colors.onSurface, modifier = Modifier.size(24.dp))
             }
         }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(colors.outline))
+        Box(Modifier.width(1.dp).fillMaxHeight().background(colors.outlineVariant))
     }
 }
 
@@ -149,7 +149,7 @@ private fun SidebarButton(
                 .then(
                     if (plain) Modifier
                     else Modifier.background(colors.surfaceVariant)
-                        .border(1.dp, if (pressed) colors.primary else colors.outline, shape),
+                        .border(1.dp, if (pressed) colors.primary else colors.outlineVariant, shape),
                 )
                 .combinedClickable(
                     interactionSource = interaction,

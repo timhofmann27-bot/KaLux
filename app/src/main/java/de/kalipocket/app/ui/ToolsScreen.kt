@@ -68,6 +68,7 @@ fun ToolsScreen(vm: AppViewModel) {
                 label = { Text("Ziel (IP-Adresse oder Domain)") },
                 supportingText = { Text("Nur eigene oder ausdrücklich freigegebene Ziele testen.") },
                 singleLine = true,
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
         }

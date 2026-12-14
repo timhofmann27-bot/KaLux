@@ -152,7 +152,7 @@ private fun SearchPill(query: String, onChange: (String) -> Unit, onGo: () -> Un
     Row(
         modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp))
             .background(colors.surface)
-            .border(1.dp, colors.outline, RoundedCornerShape(24.dp))
+            .border(1.dp, colors.outlineVariant, RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

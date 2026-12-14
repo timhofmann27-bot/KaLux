@@ -1,12 +1,11 @@
 package de.kalipocket.app.ui
 
+import de.kalipocket.app.ui.components.KpCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -34,7 +33,7 @@ fun LauncherSettings(vm: AppViewModel) {
     var isDefault by remember { mutableStateOf(LauncherMode.isDefaultHome(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { isDefault = LauncherMode.isDefaultHome(context) }
 
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    KpCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
