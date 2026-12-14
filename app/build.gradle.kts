@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -29,7 +31,7 @@ android {
     // (nicht im Repo). Ohne die Datei wird wie bisher mit dem Debug-Schlüssel signiert.
     val keystoreFile = rootProject.file("keystore.properties")
     val releaseKey = if (keystoreFile.exists()) {
-        val p = java.util.Properties().apply { keystoreFile.inputStream().use { load(it) } }
+        val p = Properties().apply { keystoreFile.inputStream().use { load(it) } }
         signingConfigs.create("release") {
             storeFile = rootProject.file(p.getProperty("storeFile"))
             storePassword = p.getProperty("storePassword")
