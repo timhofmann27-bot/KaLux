@@ -75,7 +75,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // Tresor: Verschlüsselung mit Google Tink (HPKE und Streaming-AEAD)
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
 
     // Terminal-Emulator von Termux (Pseudo-Terminal, Farben, Textauswahl)
     implementation("com.github.termux.termux-app:terminal-view:0.118.3")

@@ -52,6 +52,22 @@ In beiden Modi: lange drücken = Rechtsklick, lange drücken und ziehen = ziehen
 **FENSTER** wechselt zwischen offenen Programmen. Das Vollbild verlässt die Zurück-Geste.
 Grafische Programme aus dem Terminal erscheinen ebenfalls auf dem Desktop, solange er läuft.
 
+## Sicherheit
+
+- **Sicherheitsknopf** (Schild): Nach einer Rückfrage beendet er alle Terminals, den Desktop und alle Prozesse in Kali,
+  verschließt den Tresor, löscht den Befehlsverlauf (bash, zsh, Python, Metasploit und weitere) und leert die Zwischenablage.
+- **Statusleiste:** zeigt, ob Tailscale oder ein anderes VPN an ist, und auf Tipp, welche Ports auf dem Handy lauschen und ob sie
+  über WLAN, Mobilfunk oder Tailscale erreichbar sind. Android verbietet Apps seit Version 10 das Lesen von `/proc/net`
+  (darum zeigen `ss` und `netstat` in Kali nichts). Die App klopft deshalb kurz an die Ports an.
+  Das kann einen Listener beenden, der nur eine Verbindung annimmt (z. B. `nc -l`), deshalb nur auf Tipp.
+- **Tresor:** ein verschlüsselter Ordner `/root/Tresor`, der sich nur mit einer PIN (mindestens 6 Ziffern) öffnet.
+  Verschlüsselt mit Google Tink (HPKE mit X25519 und Streaming-AES-256-GCM). Der private Schlüssel ist mit der PIN (PBKDF2)
+  und zusätzlich mit einem Schlüssel im Android-Schlüsselspeicher geschützt, eine kopierte Tresor-Datei lässt sich also
+  außerhalb des Handys nicht durch Probieren knacken. Nach 5 falschen PINs wachsen die Wartezeiten bis 1 Stunde.
+  Verschließen braucht keine PIN: Der Tresor schließt sich nach 10 Minuten im Hintergrund, beim Sicherheitsknopf und nach
+  jedem Neustart der App. Der verschlüsselte Inhalt liegt außerhalb von Kali und übersteht eine Neuinstallation.
+  PIN vergessen heißt: Inhalt verloren.
+
 ## Technische Hinweise
 
 - **Desktop:** Xvnc und Openbox laufen in Kali, die App zeigt das Bild mit einem eigenen kleinen VNC-Client.

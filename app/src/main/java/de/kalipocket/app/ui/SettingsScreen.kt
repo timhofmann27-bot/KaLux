@@ -43,6 +43,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.KaliApp
+import de.kalipocket.app.Screen
 
 /** Einstellungen mit Akku-Assistent, damit HyperOS laufende Befehle nicht anhält. */
 @Composable
@@ -67,6 +68,14 @@ fun SettingsScreen(vm: AppViewModel) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
             Text("Einstellungen", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+
+        // Vorläufiger Platz, bis der neue Startbildschirm Statusleiste, Knopf und Tresor-Kachel zeigt.
+        Text("Sicherheit", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        SecurityStatusBar()
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PanicButton()
+            OutlinedButton(onClick = { vm.open(Screen.Vault) }) { Text("Tresor") }
         }
 
         Text("Im Hintergrund weiterlaufen", fontSize = 16.sp, fontWeight = FontWeight.Bold)
