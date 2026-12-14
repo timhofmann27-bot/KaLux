@@ -101,6 +101,9 @@ fun SettingsScreen(vm: AppViewModel) {
             }
         }
 
+        Text("Erweitert", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+        LauncherSettings(vm)
+
         Text("Kali", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
         OutlinedButton(onClick = { confirmReinstall = true }) { Text("Kali neu installieren") }
     }

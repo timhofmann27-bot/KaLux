@@ -1,5 +1,6 @@
 package de.kalipocket.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -12,15 +13,19 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import de.kalipocket.app.kali.InstallState
+import de.kalipocket.app.ui.AppDrawerScreen
 import de.kalipocket.app.ui.DesktopScreen
+import de.kalipocket.app.ui.EdgeSidebarHost
 import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
 import de.kalipocket.app.ui.SettingsScreen
+import de.kalipocket.app.ui.LauncherSidebar
 import de.kalipocket.app.ui.TerminalScreen
 import de.kalipocket.app.ui.ToolsScreen
 import de.kalipocket.app.ui.theme.KaliPocketTheme
@@ -30,23 +35,37 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enterImmersiveMode()
+        applySystemBars()
         setContent {
             KaliPocketTheme {
                 KeepScreenOnWhileInstalling()
                 BackHandler(enabled = vm.screen != Screen.Home && vm.kaliInstalled) { vm.back() }
-                AnimatedContent(
-                    targetState = vm.screen,
-                    transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith fadeOut() },
-                    label = "screen",
-                ) { screen ->
-                    when (screen) {
-                        Screen.Home -> HomeScreen(vm)
-                        Screen.Installer -> InstallerScreen(vm)
-                        Screen.Terminal -> TerminalScreen(vm)
-                        Screen.Desktop -> DesktopScreen(vm)
-                        Screen.Tools -> ToolsScreen(vm)
-                        Screen.Settings -> SettingsScreen(vm)
+                // Als Startbildschirm darf "Zurück" die App nicht schließen.
+                BackHandler(enabled = vm.launcherMode && (vm.screen == Screen.Home || !vm.kaliInstalled)) {}
+                LaunchedEffect(vm.launcherMode) { applySystemBars() }
+                BackHandler(enabled = vm.sidebarOpen) { vm.sidebarOpen = false }
+                // Seitenleiste per Wisch vom linken Rand. Nicht auf dem Desktop (Trackpad)
+                // und nicht auf Home, dort ist sie fest sichtbar.
+                val edgeSwipe = vm.kaliInstalled && vm.screen != Screen.Desktop && vm.screen != Screen.Home
+                EdgeSidebarHost(vm, enabled = edgeSwipe) {
+                    AnimatedContent(
+                        targetState = vm.screen,
+                        transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith fadeOut() },
+                        label = "screen",
+                    ) { screen ->
+                        when (screen) {
+                            Screen.Home -> HomeScreen(
+                                vm,
+                                onOpenApps = { vm.open(Screen.Apps) },
+                                sidebar = { LauncherSidebar(vm) },
+                            )
+                            Screen.Installer -> InstallerScreen(vm)
+                            Screen.Terminal -> TerminalScreen(vm)
+                            Screen.Desktop -> DesktopScreen(vm)
+                            Screen.Tools -> ToolsScreen(vm)
+                            Screen.Settings -> SettingsScreen(vm)
+                            Screen.Apps -> AppDrawerScreen(vm)
+                        }
                     }
                 }
             }
@@ -55,15 +74,29 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) enterImmersiveMode()
+        if (hasFocus) applySystemBars()
     }
 
-    /** Android-Leisten ausblenden, damit sich die App wie ein eigenes Handy anfühlt. */
-    private fun enterImmersiveMode() {
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Home-Taste, während KaliPocket Startbildschirm ist: zurück zu den Kacheln.
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) vm.goHome()
+    }
+
+    /**
+     * Android-Leisten ausblenden, damit sich die App wie ein eigenes Handy anfühlt.
+     * Als Startbildschirm bleiben sie sichtbar, damit Zurück, Home und die
+     * App-Übersicht immer erreichbar sind.
+     */
+    private fun applySystemBars() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (vm.launcherMode) {
+                show(WindowInsetsCompat.Type.systemBars())
+            } else {
+                hide(WindowInsetsCompat.Type.systemBars())
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
         }
     }
 
