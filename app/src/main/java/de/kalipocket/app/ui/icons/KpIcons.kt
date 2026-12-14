@@ -169,6 +169,18 @@ object KpIcons {
         line { moveTo(10.5f, 6.25f); lineTo(4.75f, 12f); lineTo(10.5f, 17.75f) }
     }
 
+    /** Fenster mit Pulslinie: Task-Manager, was gerade läuft. */
+    val Tasks = icon("Tasks") {
+        line { roundRect(2.75f, 4.75f, 21.25f, 19.25f, 3f) }
+        line { moveTo(5.5f, 12.5f); lineTo(8.75f, 12.5f); lineTo(10.5f, 8.5f); lineTo(13.25f, 16f); lineTo(15f, 12.5f); lineTo(18.5f, 12.5f) }
+    }
+
+    /** Kreis mit Quadrat: Stopp, beenden. */
+    val Stop = icon("Stop") {
+        line { circle(12f, 12f, 9.25f) }
+        line { roundRect(9f, 9f, 15f, 15f, 1.25f) }
+    }
+
     /** Eigenes Zeichen von KaliPocket: Tasche mit Eingabezeichen. */
     val Mark = icon("Mark") {
         line(1.8f) {

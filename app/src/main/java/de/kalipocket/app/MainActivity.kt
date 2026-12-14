@@ -33,6 +33,7 @@ import de.kalipocket.app.ui.LauncherSidebar
 import de.kalipocket.app.ui.PanicButton
 import de.kalipocket.app.ui.SecurityStatusBar
 import de.kalipocket.app.ui.ServersScreen
+import de.kalipocket.app.ui.TasksScreen
 import de.kalipocket.app.ui.TerminalScreen
 import de.kalipocket.app.ui.ToolsScreen
 import de.kalipocket.app.ui.VaultScreen
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
                             Screen.Servers -> ServersScreen(vm)
                             Screen.Files -> FilesScreen(vm)
                             Screen.Browser -> BrowserScreen(vm)
+                            Screen.Tasks -> TasksScreen(vm)
                         }
                     }
                 }
