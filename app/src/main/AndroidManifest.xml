@@ -43,6 +43,9 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Eingebauter Browser: keine Nutzungsstatistik der WebView an Google. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
         <service android:name=".service.KaliService" android:exported="false" />
     </application>
 </manifest>

@@ -18,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Installer, Terminal, Desktop, Packages, Tools, Settings, Apps, Vault, Onboarding }
+enum class Screen { Home, Installer, Terminal, Desktop, Packages, Tools, Settings, Apps, Vault, Onboarding, Browser }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val kali = app as KaliApp
