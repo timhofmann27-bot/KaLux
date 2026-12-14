@@ -53,7 +53,8 @@ class DesktopTest {
         assertTrue(TerminalApp.installCommand(emptyList(), listOf("openbox")).endsWith("--no-install-recommends openbox"))
         assertTrue(
             TerminalApp.installCommand(TerminalApp.entries, listOf("openbox")).endsWith(
-                " openbox nodejs npm && npm install -g --allow-scripts=@opencode/cli,openclaw @opencode/cli openclaw"
+                " openbox nodejs npm && npm install -g --allow-scripts=@opencode/cli,openclaw,esbuild,protobufjs,@google/genai " +
+                    "@opencode/cli openclaw"
             )
         )
     }
