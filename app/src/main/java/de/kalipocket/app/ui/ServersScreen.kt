@@ -91,7 +91,7 @@ fun ServersScreen(app: AppViewModel) {
             }
             Hint(
                 "Tippe einen Server an, um dich per SSH zu verbinden. Passwörter gibst du im Terminal ein, " +
-                    "KaliPocket speichert sie nicht. Tailscale-Adressen gehen, solange Tailscale auf dem Handy läuft."
+                    "Hexdeck speichert sie nicht. Tailscale-Adressen gehen, solange Tailscale auf dem Handy läuft."
             )
 
             if (vm.servers.isEmpty()) {
@@ -152,7 +152,7 @@ fun ServersScreen(app: AppViewModel) {
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("${server.name} entfernen?") },
-            text = { Text("Nur der Eintrag in KaliPocket verschwindet. Am Server und an deinen Schlüsseln ändert sich nichts.") },
+            text = { Text("Nur der Eintrag in Hexdeck verschwindet. Am Server und an deinen Schlüsseln ändert sich nichts.") },
             confirmButton = { TextButton(onClick = { vm.remove(server); deleting = null }) { Text("Entfernen") } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Abbrechen") } },
         )

@@ -4,12 +4,12 @@ import java.io.File
 
 /** SSH-Schlüssel im Kali-Ordner /root/.ssh. Liest direkt aus dem Rootfs, ohne Kali zu starten. */
 object SshKeys {
-    /** Standard-Schlüssel, den KaliPocket anlegt und ssh von selbst benutzt. */
+    /** Standard-Schlüssel, den Hexdeck anlegt und ssh von selbst benutzt. */
     const val DEFAULT = "/root/.ssh/id_ed25519"
 
     /** Erzeugt [DEFAULT]. ssh-keygen fragt im Terminal nach einer Passphrase (Enter = keine). */
     const val GENERATE_COMMAND =
-        "mkdir -p /root/.ssh && chmod 700 /root/.ssh && ssh-keygen -t ed25519 -C kalipocket -f $DEFAULT"
+        "mkdir -p /root/.ssh && chmod 700 /root/.ssh && ssh-keygen -t ed25519 -C hexdeck -f $DEFAULT"
 
     fun sshInstalled(rootfs: File): Boolean = File(rootfs, "usr/bin/ssh").exists()
 
