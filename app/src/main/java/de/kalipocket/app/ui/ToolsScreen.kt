@@ -15,14 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -45,6 +39,8 @@ import de.kalipocket.app.tools.Tool
 import de.kalipocket.app.tools.ToolCatalog
 import de.kalipocket.app.tools.ToolCategory
 import de.kalipocket.app.tools.ToolExample
+import de.kalipocket.app.ui.components.KpCard
+import de.kalipocket.app.ui.components.ScreenHeader
 
 /** Tool-Hilfe: Karten mit Erklärung, Installation und Beispielen fürs Terminal. */
 @Composable
@@ -55,10 +51,7 @@ fun ToolsScreen(vm: AppViewModel) {
     val tools = ToolCatalog.tools.filter { category == null || it.category == category }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
-            Text("Tool-Hilfe", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        }
+        ScreenHeader("Tool-Hilfe", vm::back)
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -109,16 +102,13 @@ private fun ToolCard(
     onInstall: () -> Unit,
     onExample: (String) -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    KpCard {
         Column(
             Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tool.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(tool.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (installed != null) {
                     Text(
                         if (installed) "✓ installiert" else "nicht installiert",
