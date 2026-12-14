@@ -50,6 +50,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
         slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat(),
         scrollStep = SCROLL_STEP_DP * density,
         doubleTapMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
+        openKeyboard = ::showKeyboard,
         pointer = desktop::pointer,
     )
 
@@ -169,7 +170,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
             MotionEvent.ACTION_DOWN -> {
                 requestFocus()
                 removeCallbacks(longPress)
-                gestures.down(event.x, event.y)
+                gestures.down(event.x, event.y, event.eventTime)
                 postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
             }
             MotionEvent.ACTION_POINTER_DOWN -> {

@@ -44,7 +44,7 @@ Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien f�
 Das Finger- oder Maussymbol in der oberen Leiste wechselt den Touch-Modus, die Wahl bleibt gespeichert:
 
 - **Touch:** Tippen = Klick an der Stelle, Wischen = scrollen.
-- **Trackpad:** Wischen = Mauszeiger bewegen, Tippen = Klick an der Zeigerstelle, zwei Finger = scrollen.
+- **Trackpad:** Wischen = Mauszeiger bewegen, Tippen = Klick an der Zeigerstelle, doppelt tippen = Klick und Tastatur öffnen, zwei Finger = scrollen.
 
 In beiden Modi: lange drücken = Rechtsklick, lange drücken und ziehen = ziehen mit gedrückter linker Taste.
 **FENSTER** wechselt zwischen offenen Programmen. Das Vollbild verlässt die Zurück-Geste.

@@ -9,7 +9,7 @@ enum class TouchMode(val help: String) {
     Touch("Touch: Tippen = Klick an der Stelle, Wischen = scrollen, lange drücken = Rechtsklick, lange drücken und ziehen = markieren oder verschieben."),
 
     /** Der Finger schiebt den Zeiger wie auf einem Laptop-Trackpad. */
-    Trackpad("Trackpad: Wischen = Mauszeiger bewegen, Tippen = Klick, zwei Finger = scrollen, lange drücken = Rechtsklick, lange drücken und ziehen = markieren oder verschieben."),
+    Trackpad("Trackpad: Wischen = Mauszeiger bewegen, Tippen = Klick, doppelt tippen = Tastatur, zwei Finger = scrollen, lange drücken = Rechtsklick, lange drücken und ziehen = markieren oder verschieben."),
 }
 
 /**
@@ -20,6 +20,7 @@ class TouchGestures(
     private val slop: Float,
     private val scrollStep: Float,
     private val doubleTapMs: Long,
+    private val openKeyboard: () -> Unit,
     private val pointer: (x: Int, y: Int, buttons: Int) -> Unit,
 ) {
     private enum class Gesture { None, Pending, Held, Move, Drag, Scroll }
@@ -47,6 +48,7 @@ class TouchGestures(
     private var previousY = 0f
     private var scrollY = 0f
     private var lastTapTime = Long.MIN_VALUE / 2
+    private var secondTap = false
 
     /** Setzt den Zeiger an eine Stelle des Bildschirms. */
     fun moveTo(viewX: Float, viewY: Float, buttons: Int = 0) =
@@ -65,8 +67,9 @@ class TouchGestures(
         pointer(x, y, 0)
     }
 
-    fun down(x: Float, y: Float) {
+    fun down(x: Float, y: Float, time: Long) {
         cancel()
+        secondTap = time - lastTapTime <= doubleTapMs
         gesture = Gesture.Pending
         startX = x
         startY = y
@@ -143,10 +146,11 @@ class TouchGestures(
         if (mode == TouchMode.Touch) {
             // Beim Doppeltippen trifft der Finger nie genau dieselbe Stelle, X11 verlangt das aber.
             val near = hypot(startX - cursorX * zoom, startY + offsetY - cursorY * zoom) < slop * 3
-            if (!near || time - lastTapTime > doubleTapMs) moveTo(startX, startY)
+            if (!near || !secondTap) moveTo(startX, startY)
         }
         lastTapTime = time
         click(LEFT)
+        if (secondTap && mode == TouchMode.Trackpad) openKeyboard()
     }
 
     fun cancel() {
