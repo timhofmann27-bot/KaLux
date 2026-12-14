@@ -22,6 +22,7 @@ import de.kalipocket.app.kali.InstallState
 import de.kalipocket.app.ui.AppDrawerScreen
 import de.kalipocket.app.ui.DesktopScreen
 import de.kalipocket.app.ui.EdgeSidebarHost
+import de.kalipocket.app.ui.FilesScreen
 import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
 import de.kalipocket.app.ui.OnboardingScreen
@@ -78,6 +79,7 @@ class MainActivity : ComponentActivity() {
                             Screen.Vault -> VaultScreen(vm)
                             Screen.Onboarding -> OnboardingScreen(vm)
                             Screen.Servers -> ServersScreen(vm)
+                            Screen.Files -> FilesScreen(vm)
                         }
                     }
                 }

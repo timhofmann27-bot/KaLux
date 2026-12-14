@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Kali-Dateisystem (filesDir/kali) und Handy-Speicher -->
+    <files-path name="kali" path="kali/" />
+    <external-path name="handy" path="." />
+</paths>
