@@ -16,5 +16,5 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "KaliPocket"
+rootProject.name = "Hexdeck"
 include(":app")

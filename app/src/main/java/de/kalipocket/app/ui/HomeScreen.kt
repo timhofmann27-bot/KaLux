@@ -197,7 +197,7 @@ private fun LauncherRail(top: List<Tile>, bottom: List<Tile>) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-            Icon(KpIcons.Mark, "KaliPocket", tint = Accent, modifier = Modifier.size(28.dp))
+            Icon(KpIcons.Mark, "Hexdeck", tint = Accent, modifier = Modifier.size(28.dp))
         }
         Box(Modifier.width(28.dp).height(1.dp).background(Hairline))
         top.forEach { RailItem(it) }
@@ -239,7 +239,7 @@ private fun Indicators(installed: Boolean, showTime: Boolean, safetyButton: (@Co
         Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("KaliPocket", style = MaterialTheme.typography.labelLarge, color = TextSecondary)
+        Text("Hexdeck", style = MaterialTheme.typography.labelLarge, color = TextSecondary)
         Spacer(Modifier.weight(1f))
         ReadyChip(installed)
         if (showTime) {

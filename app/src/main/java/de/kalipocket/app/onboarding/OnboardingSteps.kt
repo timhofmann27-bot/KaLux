@@ -7,7 +7,7 @@ data class OnboardingStep(val title: String, val text: String, val button: Strin
 object OnboardingSteps {
     val ALL = listOf(
         OnboardingStep(
-            "Willkommen bei KaliPocket",
+            "Willkommen bei Hexdeck",
             "Kali Linux läuft hier ohne Root in einer eigenen Umgebung. " +
                 "Terminal, Desktop und Tool-Hilfe findest du auf dem Startbildschirm.",
         ),
@@ -23,7 +23,7 @@ object OnboardingSteps {
         ),
         OnboardingStep(
             "Kali installieren",
-            "Als Nächstes lädt KaliPocket Kali herunter, etwa 150 MB. Am besten im WLAN.",
+            "Als Nächstes lädt Hexdeck Kali herunter, etwa 150 MB. Am besten im WLAN.",
             button = "Los geht’s",
         ),
     )
