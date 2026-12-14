@@ -11,6 +11,7 @@ import de.kalipocket.app.kali.RootfsInstaller
 import de.kalipocket.app.launcher.KaliFunction
 import de.kalipocket.app.launcher.LauncherMode
 import de.kalipocket.app.launcher.PinStore
+import de.kalipocket.app.launcher.SlotStore
 import de.kalipocket.app.tools.ToolCategory
 import de.kalipocket.app.tools.installedPackages
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +54,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Angeheftete Einträge der Seitenleiste. */
     val pins = PinStore(app)
 
+    /** Fünf feste Schnellstart-Felder der Seitenleiste. */
+    val slots = SlotStore(app)
+
+    /** Feld, für das die App-Übersicht gerade eine App auswählen lässt, sonst null. */
+    var pickingSlot by mutableStateOf<Int?>(null)
+        private set
+
+    /** Öffnet die App-Übersicht zum Belegen oder Austauschen von Feld [index]. */
+    fun pickAppForSlot(index: Int) {
+        open(Screen.Apps)
+        pickingSlot = index
+    }
+
     /** Seitenleiste per Wisch vom linken Rand eingeblendet? */
     var sidebarOpen by mutableStateOf(false)
 
@@ -88,11 +102,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun open(target: Screen) {
         sidebarOpen = false
+        pickingSlot = null
         if (target == Screen.Terminal) terminalReturn = Screen.Home
         screen = target
     }
 
     fun back() {
+        pickingSlot = null
         screen = when (screen) {
             Screen.Terminal -> terminalReturn
             Screen.Tools -> toolsReturn
