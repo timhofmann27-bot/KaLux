@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -38,6 +40,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.KaliApp
+import de.kalipocket.app.status.ScanSchedule
+import de.kalipocket.app.status.StatusViewModel
 import de.kalipocket.app.ui.components.KpCard
 import de.kalipocket.app.ui.components.ScreenHeader
 
