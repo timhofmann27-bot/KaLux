@@ -88,6 +88,8 @@ class KaliEnvironment(context: Context) {
             "-b", "$r/tmp:/dev/shm",
             "-w", "/root",
         )
+        // Handy-Speicher unter /sdcard, wie bei Termux. Nur mit Speicher-Erlaubnis, sonst warnt proot.
+        if (File(PHONE_STORAGE).canRead()) args += listOf("-b", "$PHONE_STORAGE:/sdcard")
         FakeProc.FILES.keys.forEach { name ->
             args += listOf("-b", "${File(fakeProc, name).absolutePath}:/proc/$name")
         }
@@ -113,5 +115,7 @@ class KaliEnvironment(context: Context) {
     companion object {
         /** Der Desktop der App. Grafische Programme aus dem Terminal erscheinen auch dort. */
         const val DISPLAY = ":0"
+        /** Interner Speicher des Handys, für Kali unter /sdcard. */
+        const val PHONE_STORAGE = "/storage/emulated/0"
     }
 }
