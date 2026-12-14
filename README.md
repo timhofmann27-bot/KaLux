@@ -2,7 +2,7 @@
 
 Android-App, die Kali Linux ohne Root (proot) in einer eigenen Handy-Oberfläche startet.
 
-**Stand: Meilenstein 1 bis 4:** Handy-Startbildschirm im Vollbild, Kali-Installer, Terminal mit Tabs, Tool-Hilfe mit Karten.
+**Stand: Meilenstein 1 bis 5:** Handy-Startbildschirm im Vollbild, Kali-Installer, Terminal mit Tabs, Tool-Hilfe mit Karten, Vordergrund-Dienst und Akku-Assistent.
 
 ## In Android Studio bauen
 
@@ -49,7 +49,7 @@ Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien f�
 2. ✅ Kali-Installer (proot, Rootfs minimal arm64)
 3. ✅ Echtes Terminal (Tastatur-Zusatzleiste, Farben, Tabs, interaktive Programme)
 4. ✅ Tool-Hilfe mit Karten, Beispielen und „Ins Terminal“-Knopf
-5. ⏳ Stabilität: Vordergrund-Dienst und HyperOS-Akku-Assistent
+5. ✅ Stabilität: Vordergrund-Dienst und HyperOS-Akku-Assistent
 6. ⏳ Grafische Programme (X11) im Vollbild
 
 Nur in eigenen oder ausdrücklich freigegebenen Umgebungen einsetzen.
