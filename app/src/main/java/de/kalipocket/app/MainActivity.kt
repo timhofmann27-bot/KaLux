@@ -27,6 +27,8 @@ import de.kalipocket.app.ui.InstallerScreen
 import de.kalipocket.app.ui.OnboardingScreen
 import de.kalipocket.app.ui.SettingsScreen
 import de.kalipocket.app.ui.LauncherSidebar
+import de.kalipocket.app.ui.PanicButton
+import de.kalipocket.app.ui.SecurityStatusBar
 import de.kalipocket.app.ui.TerminalScreen
 import de.kalipocket.app.ui.ToolsScreen
 import de.kalipocket.app.ui.VaultScreen
@@ -59,6 +61,9 @@ class MainActivity : ComponentActivity() {
                             Screen.Home -> HomeScreen(
                                 vm,
                                 onOpenApps = { vm.open(Screen.Apps) },
+                                onOpenVault = { vm.open(Screen.Vault) },
+                                statusBar = { SecurityStatusBar() },
+                                safetyButton = { PanicButton() },
                                 sidebar = { LauncherSidebar(vm) },
                             )
                             Screen.Installer -> InstallerScreen(vm)
