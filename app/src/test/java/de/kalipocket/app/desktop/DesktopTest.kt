@@ -52,11 +52,27 @@ class DesktopTest {
     @Test fun `Installiert wird nur, was ausgewählt ist`() {
         assertTrue(TerminalApp.installCommand(emptyList(), listOf("openbox")).endsWith("--no-install-recommends openbox"))
         assertTrue(
-            TerminalApp.installCommand(TerminalApp.entries, listOf("openbox")).endsWith(
+            TerminalApp.installCommand(TerminalApp.entries, listOf("openbox")).contains(
                 " openbox nodejs npm && npm install -g --allow-scripts=@opencode/cli,openclaw,esbuild,protobufjs,@google/genai " +
                     "@opencode/cli openclaw"
             )
         )
+    }
+
+    @Test fun `OpenClaw wird nach der Installation und vor jedem Start angepasst`() {
+        val rootfs = Files.createTempDirectory("kali").toFile()
+        try {
+            File(rootfs, "usr/local/bin").apply { mkdirs() }.resolve("openclaw").createNewFile()
+            val start = TerminalApp.OpenClaw.desktopApp(rootfs).command
+            assertTrue(start.contains("kalipocket-pidns"))
+            assertTrue(start.endsWith("openclaw; exec bash -l'"))
+            // Ein weiteres einfaches Anführungszeichen würde den Befehl für bash -lc zerreißen.
+            assertEquals(2, start.count { it == '\'' })
+            assertTrue(TerminalApp.installCommand(listOf(TerminalApp.OpenClaw)).contains("kalipocket-pidns"))
+            assertTrue(!TerminalApp.installCommand(listOf(TerminalApp.OpenCode)).contains("kalipocket-pidns"))
+        } finally {
+            rootfs.deleteRecursively()
+        }
     }
 
     @Test fun `Zeichen werden zu X11-Tasten`() {
