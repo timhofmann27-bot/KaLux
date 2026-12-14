@@ -89,18 +89,18 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
                 // Sonst verschwindet der unterste Knopf hinter der Navigationsleiste.
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                .padding(top = 18.dp, bottom = 12.dp),
+                .padding(top = 12.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             SidebarButton(onClick = { vm.open(Screen.Apps) }, label = "Alle Apps", plain = true) {
                 Icon(KpIcons.Mark, null, tint = colors.primary, modifier = Modifier.size(28.dp))
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(7.dp))
             Box(Modifier.width(28.dp).height(1.dp).background(colors.outlineVariant))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(7.dp))
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 for (pin in vm.pins.pins) {
@@ -116,9 +116,9 @@ fun LauncherSidebar(vm: AppViewModel, modifier: Modifier = Modifier) {
                 Box(Modifier.width(28.dp).height(1.dp).background(colors.outlineVariant))
                 for (index in 0 until SlotStore.COUNT) QuickSlot(vm, index)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(7.dp))
             TasksButton(vm)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(7.dp))
             SidebarButton(onClick = { vm.open(Screen.Settings) }, label = "Einstellungen") {
                 Icon(KpIcons.Settings, null, tint = colors.onSurface, modifier = Modifier.size(24.dp))
             }
@@ -171,7 +171,7 @@ private fun QuickSlot(vm: AppViewModel, index: Int) {
             onClick = { vm.sidebarOpen = false; launchApp(context, current) },
             label = current.label,
             onLongPress = { vm.pickAppForSlot(index) },
-        ) { AppIcon(current, 36.dp) }
+        ) { AppIcon(current, 32.dp) }
     }
 }
 
@@ -186,10 +186,10 @@ private fun PinnedApp(vm: AppViewModel, pin: Pin.App) {
         onClick = { vm.sidebarOpen = false; launchApp(context, current) },
         label = current.label,
         onUnpin = { vm.pins.unpin(pin) },
-    ) { AppIcon(current, 36.dp) }
+    ) { AppIcon(current, 32.dp) }
 }
 
-/** 52-dp-Kachel der Leiste. Schrumpft beim Drücken leicht. Langer Druck: lösen. */
+/** 48-dp-Kachel (13 Kacheln passen so ohne Scrollen auf ein normales Handy) der Leiste. Schrumpft beim Drücken leicht. Langer Druck: lösen. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SidebarButton(
@@ -208,7 +208,7 @@ private fun SidebarButton(
     val shape = RoundedCornerShape(16.dp)
     Box {
         Box(
-            Modifier.size(52.dp).scale(if (pressed) 0.92f else 1f).clip(shape)
+            Modifier.size(48.dp).scale(if (pressed) 0.92f else 1f).clip(shape)
                 .then(
                     when {
                         plain -> Modifier
