@@ -468,7 +468,7 @@ private fun HeroTile(tile: Tile, installed: Boolean) {
             ) {
                 val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
                 Text(
-                    if (installed) "┌──(root㉿pocket)-[~]" else "Kali ist noch nicht installiert",
+                    if (installed) "┌──(root@pocket)-[~]" else "Kali ist noch nicht installiert",
                     style = mono, color = TextTertiary,
                 )
                 Row {
