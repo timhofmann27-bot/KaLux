@@ -13,11 +13,14 @@ enum class TerminalApp(
     val info: String,
     /** Mitinstallierte Pakete, deren Installationsskripte npm sonst bei jedem Mal als blockiert meldet. */
     private val npmScripts: List<String> = emptyList(),
+    /** Anpassung an Android, läuft nach der Installation und vor jedem Start. Ohne einfache Anführungszeichen. */
+    private val fix: String? = null,
 ) {
     OpenCode("OpenCode", "opencode", "@opencode/cli", "KI-Assistent zum Programmieren, etwa 500 MB"),
     OpenClaw(
         "OpenClaw", "openclaw", "openclaw", "KI-Agent mit vollem Zugriff auf dieses Kali, etwa 750 MB",
         listOf("esbuild", "protobufjs", "@google/genai"),
+        OPENCLAW_FIX,
     );
 
     fun isInstalled(rootfs: File) = hasProgram(rootfs, program)
@@ -25,7 +28,7 @@ enum class TerminalApp(
     /** Danach bleibt eine Shell offen, sonst verschwänden Fehlermeldungen mit dem Fenster. */
     fun desktopApp(rootfs: File): DesktopApp {
         val terminal = if (hasProgram(rootfs, "alacritty")) "alacritty" else "xterm"
-        return DesktopApp(label, "$terminal -e bash -lc '$program; exec bash -l'", terminal = true)
+        return DesktopApp(label, "$terminal -e bash -lc '${fix?.let { "$it; " }.orEmpty()}$program; exec bash -l'", terminal = true)
     }
 
     companion object {
@@ -44,8 +47,25 @@ enum class TerminalApp(
                     val names = apps.map { it.npmPackage }
                     val scripts = names + apps.flatMap { it.npmScripts }
                     append(" && npm install -g --allow-scripts=${scripts.joinToString(",")} ${names.joinToString(" ")}")
+                    apps.mapNotNull { it.fix }.forEach { append(" && { $it; }") }
                 }
             }
         }
     }
 }
+
+/**
+ * Vielen Android-Kerneln fehlt /proc/self/ns/pid. OpenClaw erkennt damit seine eigenen
+ * Sperren und bricht ohne die Datei mit "schema lock held ... at unknown host" ab.
+ * Deshalb liest es die Kennung hier aus einem Link mit festem Wert.
+ * Ein Update ersetzt den Programmordner samt Merker, dann läuft die Anpassung erneut.
+ * PROOT_PIDNS_FALLBACK kennzeichnet eine schon von Hand reparierte Installation.
+ */
+private const val OPENCLAW_FIX =
+    "d=/usr/local/lib/node_modules/openclaw; l=/usr/local/share/kalipocket-pidns; " +
+        "[ -e \$d/.kalipocket ] || [ -e /proc/self/ns/pid ] || { " +
+        "echo \"OpenClaw wird an Android angepasst ...\"; " +
+        "ln -sfn \"pid:[4026531836]\" \$l; " +
+        "grep -rqs PROOT_PIDNS_FALLBACK \$d/dist/infra || " +
+        "grep -rl /proc/self/ns/pid \$d/dist | xargs -r sed -i s,/proc/self/ns/pid,\$l,g; " +
+        "touch \$d/.kalipocket; }"
