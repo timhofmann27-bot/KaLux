@@ -21,6 +21,7 @@ import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
 import de.kalipocket.app.ui.PlaceholderScreen
 import de.kalipocket.app.ui.TerminalScreen
+import de.kalipocket.app.ui.ToolsScreen
 import de.kalipocket.app.ui.theme.KaliPocketTheme
 
 class MainActivity : ComponentActivity() {
@@ -42,12 +43,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Home -> HomeScreen(vm)
                         Screen.Installer -> InstallerScreen(vm)
                         Screen.Terminal -> TerminalScreen(vm)
-                        Screen.Tools -> PlaceholderScreen(
-                            "Tool-Hilfe",
-                            "Kommt in Meilenstein 4: Karten für nmap, Hydra, sqlmap, Metasploit und mehr. " +
-                                "Mit Erklärung, Beispielen und einem Knopf, der den Befehl ins Terminal schickt.",
-                            onBack = vm::back,
-                        )
+                        Screen.Tools -> ToolsScreen(vm)
                         Screen.Settings -> PlaceholderScreen(
                             "Einstellungen",
                             "Kommt in Meilenstein 5: Assistent für die HyperOS-Akku-Einstellungen, " +

@@ -10,9 +10,12 @@ import de.kalipocket.app.kali.InstallState
 import de.kalipocket.app.kali.KaliEnvironment
 import de.kalipocket.app.kali.RootfsInstaller
 import de.kalipocket.app.terminal.TerminalManager
+import de.kalipocket.app.tools.ToolCategory
+import de.kalipocket.app.tools.installedPackages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class Screen { Home, Installer, Terminal, Tools, Settings }
 
@@ -31,8 +34,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var installJob: Job? = null
     private var wipeJob: Job? = null
 
-    fun open(target: Screen) { screen = target }
-    fun back() { if (screen != Screen.Home) screen = Screen.Home }
+    /** Filter und Ziel der Tool-Hilfe. Kategorie null = alle. */
+    var toolCategory by mutableStateOf<ToolCategory?>(null)
+    var toolTarget by mutableStateOf("")
+    /** Installierte Kali-Pakete, null solange sie noch nicht gelesen sind. */
+    var packages by mutableStateOf<Set<String>?>(null)
+        private set
+
+    /** Wohin "Zurück" aus dem Terminal führt. */
+    private var terminalReturn = Screen.Home
+
+    fun open(target: Screen) {
+        if (target == Screen.Terminal) terminalReturn = Screen.Home
+        screen = target
+    }
+
+    fun back() {
+        screen = if (screen == Screen.Terminal) terminalReturn else Screen.Home
+    }
+
+    fun openTools(category: ToolCategory?) {
+        toolCategory = category
+        screen = Screen.Tools
+    }
+
+    /** Schreibt [command] ins Terminal. Nur mit [execute] wird er auch gestartet. */
+    fun runInTerminal(command: String, execute: Boolean) {
+        terminals.enter(command, execute)
+        terminalReturn = Screen.Tools
+        screen = Screen.Terminal
+    }
+
+    suspend fun refreshPackages() {
+        packages = withContext(Dispatchers.IO) { runCatching { installedPackages(env.rootfs) }.getOrDefault(emptySet()) }
+    }
 
     fun startInstall() {
         if (installJob?.isActive == true) return

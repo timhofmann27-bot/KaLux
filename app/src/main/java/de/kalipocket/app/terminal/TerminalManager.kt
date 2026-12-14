@@ -20,6 +20,18 @@ import java.util.Properties
 class TerminalTab(val number: Int, val session: TerminalSession) {
     var finished by mutableStateOf(false)
         internal set
+
+    /** Eingabe, die auf den ersten Prompt der Shell wartet. */
+    internal var pendingInput: String? = null
+
+    /** Wartet die Shell an einem leeren Prompt? Sonst läuft gerade ein Programm. */
+    internal fun atPrompt(): Boolean {
+        val emulator = session.emulator ?: return false
+        if (finished || emulator.isAlternateBufferActive) return false
+        val row = emulator.cursorRow
+        val line = emulator.screen.getSelectedText(0, row, emulator.mColumns, row).trimEnd()
+        return line.endsWith("#") || line.endsWith("$")
+    }
 }
 
 /**
@@ -61,6 +73,21 @@ class TerminalManager(private val context: Context, private val env: KaliEnviron
         current = tab
     }
 
+    /**
+     * Schreibt [command] an den Prompt, mit [execute] inklusive Enter. Läuft im
+     * aktuellen Tab schon etwas, öffnet sich dafür ein neuer.
+     */
+    fun enter(command: String, execute: Boolean) {
+        val text = if (execute) command + "\r" else command
+        val tab = current
+        if (tab != null && tab.pendingInput == null && tab.atPrompt()) {
+            tab.session.write(text)
+        } else {
+            openTab()
+            current?.pendingInput = text
+        }
+    }
+
     fun select(tab: TerminalTab) { current = tab }
 
     fun close(tab: TerminalTab) {
@@ -88,7 +115,16 @@ class TerminalManager(private val context: Context, private val env: KaliEnviron
 
     // --- Rückmeldungen der Sitzungen (immer im Haupt-Thread) ---
 
-    override fun onTextChanged(session: TerminalSession) { viewOf(session)?.onScreenUpdated() }
+    override fun onTextChanged(session: TerminalSession) {
+        viewOf(session)?.onScreenUpdated()
+        val tab = tabs.firstOrNull { it.session === session } ?: return
+        val text = tab.pendingInput ?: return
+        if (tab.atPrompt()) {
+            tab.pendingInput = null
+            session.write(text)
+        }
+    }
+
     override fun onTitleChanged(session: TerminalSession) = Unit
 
     override fun onSessionFinished(session: TerminalSession) {

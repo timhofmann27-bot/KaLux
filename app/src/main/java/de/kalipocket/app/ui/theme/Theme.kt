@@ -1,8 +1,10 @@
 package de.kalipocket.app.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 val KaliBlue = Color(0xFF367BF0)
@@ -27,5 +29,8 @@ private val colors = darkColorScheme(
 
 @Composable
 fun KaliPocketTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors) {
+        // Ohne Surface wäre Text ohne eigene Farbe schwarz auf dunklem Grund.
+        CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
+    }
 }

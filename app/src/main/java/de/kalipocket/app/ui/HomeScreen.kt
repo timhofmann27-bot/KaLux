@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.Screen
+import de.kalipocket.app.tools.ToolCategory
 import de.kalipocket.app.ui.theme.KaliBlue
 import de.kalipocket.app.ui.theme.KaliCyan
 import kotlinx.coroutines.delay
@@ -59,25 +60,24 @@ private data class HomeApp(
     val label: String,
     val icon: ImageVector,
     val color: Color,
-    val target: Screen?,
-    val hint: String? = null,
+    val onClick: () -> Unit,
 )
 
 /** Startbildschirm im Handy-Stil: Uhr, App-Raster und Dock. */
 @Composable
 fun HomeScreen(vm: AppViewModel) {
     val apps = listOf(
-        HomeApp("Terminal", Icons.Filled.Terminal, Color(0xFF2B2B2B), Screen.Terminal),
-        HomeApp("Tool-Hilfe", Icons.Filled.MenuBook, KaliBlue, Screen.Tools),
-        HomeApp("Netzwerk", Icons.Filled.Wifi, Color(0xFF7B5CFF), null, "Meilenstein 4"),
-        HomeApp("Web", Icons.Filled.Language, Color(0xFFE8833A), null, "Meilenstein 4"),
-        HomeApp("Passwörter", Icons.Filled.Lock, Color(0xFFD64545), null, "Meilenstein 4"),
-        HomeApp("Pakete", Icons.Filled.Download, Color(0xFF1E9E6A), null, "Meilenstein 4"),
+        HomeApp("Terminal", Icons.Filled.Terminal, Color(0xFF2B2B2B), { vm.open(Screen.Terminal) }),
+        HomeApp("Tool-Hilfe", Icons.Filled.MenuBook, KaliBlue, { vm.openTools(null) }),
+        HomeApp("Netzwerk", Icons.Filled.Wifi, Color(0xFF7B5CFF), { vm.openTools(ToolCategory.Network) }),
+        HomeApp("Web", Icons.Filled.Language, Color(0xFFE8833A), { vm.openTools(ToolCategory.Web) }),
+        HomeApp("Passwörter", Icons.Filled.Lock, Color(0xFFD64545), { vm.openTools(ToolCategory.Passwords) }),
+        HomeApp("Pakete", Icons.Filled.Download, Color(0xFF1E9E6A), { vm.openTools(ToolCategory.Packages) }),
     )
     val dock = listOf(
-        HomeApp("Terminal", Icons.Filled.Terminal, Color(0xFF2B2B2B), Screen.Terminal),
-        HomeApp("Tools", Icons.Filled.Build, KaliBlue, Screen.Tools),
-        HomeApp("Einstellungen", Icons.Filled.Settings, Color(0xFF4A5468), Screen.Settings),
+        HomeApp("Terminal", Icons.Filled.Terminal, Color(0xFF2B2B2B), { vm.open(Screen.Terminal) }),
+        HomeApp("Tools", Icons.Filled.Build, KaliBlue, { vm.openTools(null) }),
+        HomeApp("Einstellungen", Icons.Filled.Settings, Color(0xFF4A5468), { vm.open(Screen.Settings) }),
     )
 
     Box(
@@ -96,9 +96,9 @@ fun HomeScreen(vm: AppViewModel) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                items(apps) { app -> AppIcon(app) { app.target?.let(vm::open) } }
+                items(apps) { app -> AppIcon(app) }
             }
-            Dock(dock) { it.target?.let(vm::open) }
+            Dock(dock)
         }
     }
 }
@@ -138,28 +138,25 @@ private fun Clock() {
 }
 
 @Composable
-private fun AppIcon(app: HomeApp, onClick: () -> Unit) {
+private fun AppIcon(app: HomeApp) {
     Column(
-        Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(4.dp),
+        Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = app.onClick).padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             Modifier.size(58.dp).clip(RoundedCornerShape(18.dp))
-                .background(if (app.target == null) app.color.copy(alpha = 0.45f) else app.color),
+                .background(app.color),
             contentAlignment = Alignment.Center,
         ) {
             Icon(app.icon, contentDescription = app.label, tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(6.dp))
         Text(app.label, fontSize = 12.sp, color = Color.White, textAlign = TextAlign.Center, maxLines = 1)
-        app.hint?.let {
-            Text(it, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        }
     }
 }
 
 @Composable
-private fun Dock(apps: List<HomeApp>, onClick: (HomeApp) -> Unit) {
+private fun Dock(apps: List<HomeApp>) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -172,7 +169,7 @@ private fun Dock(apps: List<HomeApp>, onClick: (HomeApp) -> Unit) {
         apps.forEach { app ->
             Box(
                 Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(app.color)
-                    .clickable { onClick(app) },
+                    .clickable(onClick = app.onClick),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(app.icon, contentDescription = app.label, tint = Color.White, modifier = Modifier.size(28.dp))
