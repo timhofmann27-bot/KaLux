@@ -59,7 +59,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val TerminalBackground = Color(0xFF0A0A0A)
-private val BarBackground = Color(0xFF16181D)
+internal val BarBackground = Color(0xFF16181D)
 private val KeyBackground = Color(0xFF262A32)
 
 /** Vollwertiges Terminal mit Tabs, Farben und Zusatztasten. */
@@ -205,7 +205,7 @@ private fun ExtraKeys(input: TerminalInput, onPaste: () -> Unit) {
 
 /** Eine Zusatztaste. Mit [repeat] wiederholt sie sich beim Gedrückthalten. */
 @Composable
-private fun Key(
+internal fun Key(
     label: String,
     modifier: Modifier = Modifier,
     active: Boolean = false,

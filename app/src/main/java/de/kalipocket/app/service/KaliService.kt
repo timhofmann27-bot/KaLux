@@ -17,7 +17,7 @@ import de.kalipocket.app.R
 
 /**
  * Vordergrund-Dienst mit dauerhafter Benachrichtigung. Er läuft nur, solange
- * Terminals offen sind oder Kali installiert wird, und verhindert, dass Android
+ * Terminals oder der Desktop offen sind oder Kali installiert wird, und verhindert, dass Android
  * die App im Hintergrund einfriert.
  */
 class KaliService : Service() {
@@ -37,7 +37,10 @@ class KaliService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Muss auf jeden Start folgen, sonst beendet Android die App.
         startForeground(NOTIFICATION_ID, notification())
-        if (intent?.action == ACTION_CLOSE_ALL) app.terminals.closeAll()
+        if (intent?.action == ACTION_CLOSE_ALL) {
+            app.desktop.stop()
+            app.terminals.closeAll()
+        }
         refresh()
         return START_NOT_STICKY
     }
@@ -69,8 +72,9 @@ class KaliService : Service() {
         val running = app.terminals.runningCount
         val text = when {
             app.installing -> "Kali wird installiert"
-            running == 1 -> "1 Terminal läuft"
-            else -> "$running Terminals laufen"
+            running == 0 -> "Desktop läuft"
+            else -> (if (running == 1) "1 Terminal" else "$running Terminals") +
+                (if (app.desktop.isActive) " und Desktop laufen" else if (running == 1) " läuft" else " laufen")
         }
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), flags)
@@ -82,9 +86,9 @@ class KaliService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .apply {
-                if (running > 0) {
+                if (running > 0 || app.desktop.isActive) {
                     val close = Intent(this@KaliService, KaliService::class.java).setAction(ACTION_CLOSE_ALL)
-                    addAction(0, "Alle Terminals beenden", PendingIntent.getService(this@KaliService, 1, close, flags))
+                    addAction(0, "Alles beenden", PendingIntent.getService(this@KaliService, 1, close, flags))
                 }
             }
             .build()

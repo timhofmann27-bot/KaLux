@@ -17,6 +17,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import de.kalipocket.app.kali.InstallState
+import de.kalipocket.app.ui.DesktopScreen
 import de.kalipocket.app.ui.HomeScreen
 import de.kalipocket.app.ui.InstallerScreen
 import de.kalipocket.app.ui.SettingsScreen
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Home -> HomeScreen(vm)
                         Screen.Installer -> InstallerScreen(vm)
                         Screen.Terminal -> TerminalScreen(vm)
+                        Screen.Desktop -> DesktopScreen(vm)
                         Screen.Tools -> ToolsScreen(vm)
                         Screen.Settings -> SettingsScreen(vm)
                     }

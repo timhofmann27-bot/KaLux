@@ -35,7 +35,23 @@ Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien f�
 2. **Terminal** öffnen → `cat /etc/os-release` sollte *Kali GNU/Linux Rolling* zeigen.
 3. `apt update` testen, danach z. B. `apt install -y nmap` und `nmap --version`.
 
+## Desktop für grafische Programme (Meilenstein 6)
+
+1. **Desktop** öffnen → **Einrichten** installiert Grafikserver und Fensterverwaltung im Terminal.
+2. Zurück zum **Desktop** → **Desktop starten** → Programm aus der Liste antippen.
+3. Weitere Programme kommen per apt dazu, z. B. `apt install -y firefox-esr`, und stehen danach in der Liste.
+
+Tippen = Klick, lange drücken = Rechtsklick, ziehen = ziehen mit gedrückter Taste, zwei Finger = scrollen.
+**FENSTER** wechselt zwischen offenen Programmen. Das Vollbild verlässt die Zurück-Geste.
+Grafische Programme aus dem Terminal erscheinen ebenfalls auf dem Desktop, solange er läuft.
+
 ## Technische Hinweise
+
+- **Desktop:** Xvnc und Openbox laufen in Kali, die App zeigt das Bild mit einem eigenen kleinen VNC-Client.
+  Die Verbindung ist ein Unix-Socket im App-Speicher, es ist kein Netzwerk-Port offen.
+  Ausgaben und Fehler der Programme stehen in `/tmp/kalipocket-desktop.log`.
+- **Firefox** läuft ohne seine Sandbox, weil sie sich nicht mit proot verträgt (Tabs stürzen sonst ab).
+  Nicht zum normalen Surfen oder für Logins benutzen. Eine Hardware-Beschleunigung gibt es nicht.
 
 - **targetSdk 28** ist Absicht: Ab 29 dürfen Apps keine Programme aus ihrem Speicher
   ausführen, und proot braucht das. Termux macht es genauso. Die App kommt deshalb nicht in den
@@ -50,6 +66,6 @@ Von https://packages.termux.dev/apt/termux-main/pool/main/ die `.deb`-Dateien f�
 3. ✅ Echtes Terminal (Tastatur-Zusatzleiste, Farben, Tabs, interaktive Programme)
 4. ✅ Tool-Hilfe mit Karten, Beispielen und „Ins Terminal“-Knopf
 5. ✅ Stabilität: Vordergrund-Dienst und HyperOS-Akku-Assistent
-6. ⏳ Grafische Programme (X11) im Vollbild
+6. ⏳ Grafische Programme (X11) im Vollbild: im Emulator getestet, Test auf dem Handy steht aus
 
 Nur in eigenen oder ausdrücklich freigegebenen Umgebungen einsetzen.

@@ -97,11 +97,21 @@ class KaliEnvironment(context: Context) {
             "USER=root",
             "TERM=xterm-256color",
             "LANG=C.UTF-8",
+            "DISPLAY=$DISPLAY",
+            "LIBGL_ALWAYS_SOFTWARE=1",
+            "NO_AT_BRIDGE=1",
+            // Die Sandbox von Firefox verträgt sich nicht mit proot, sonst stürzt jeder Tab ab.
+            "MOZ_DISABLE_CONTENT_SANDBOX=1",
             "TMPDIR=/tmp",
             "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         )
         args += if (command == null) listOf("/bin/bash", "--login")
         else listOf("/bin/bash", "-lc", command)
         return args
+    }
+
+    companion object {
+        /** Der Desktop der App. Grafische Programme aus dem Terminal erscheinen auch dort. */
+        const val DISPLAY = ":0"
     }
 }

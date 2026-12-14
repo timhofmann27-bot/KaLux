@@ -15,13 +15,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Installer, Terminal, Tools, Settings }
+enum class Screen { Home, Installer, Terminal, Desktop, Tools, Settings }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val kali = app as KaliApp
     val env = kali.env
     private val installer = RootfsInstaller(env)
     val terminals = kali.terminals
+    val desktop = kali.desktop
 
     var screen by mutableStateOf(if (env.isInstalled) Screen.Home else Screen.Installer)
         private set
@@ -60,7 +61,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Schreibt [command] ins Terminal. Nur mit [execute] wird er auch gestartet. */
     fun runInTerminal(command: String, execute: Boolean) {
         terminals.enter(command, execute)
-        terminalReturn = Screen.Tools
+        terminalReturn = screen.takeIf { it == Screen.Desktop } ?: Screen.Tools
         screen = Screen.Terminal
     }
 
@@ -88,6 +89,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reinstall() {
+        desktop.stop()
         terminals.closeAll()
         kaliInstalled = false
         installState = InstallState.Idle

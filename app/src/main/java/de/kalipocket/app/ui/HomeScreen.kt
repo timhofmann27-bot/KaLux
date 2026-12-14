@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
@@ -68,6 +69,7 @@ private data class HomeApp(
 fun HomeScreen(vm: AppViewModel) {
     val apps = listOf(
         HomeApp("Terminal", Icons.Filled.Terminal, Color(0xFF2B2B2B), { vm.open(Screen.Terminal) }),
+        HomeApp("Desktop", Icons.Filled.DesktopWindows, Color(0xFF0E7C86), { vm.open(Screen.Desktop) }),
         HomeApp("Tool-Hilfe", Icons.Filled.MenuBook, KaliBlue, { vm.openTools(null) }),
         HomeApp("Netzwerk", Icons.Filled.Wifi, Color(0xFF7B5CFF), { vm.openTools(ToolCategory.Network) }),
         HomeApp("Web", Icons.Filled.Language, Color(0xFFE8833A), { vm.openTools(ToolCategory.Web) }),

@@ -1,6 +1,7 @@
 package de.kalipocket.app
 
 import android.app.Application
+import de.kalipocket.app.desktop.DesktopManager
 import de.kalipocket.app.kali.KaliEnvironment
 import de.kalipocket.app.service.KaliService
 import de.kalipocket.app.terminal.TerminalManager
@@ -9,6 +10,7 @@ import de.kalipocket.app.terminal.TerminalManager
 class KaliApp : Application() {
     val env by lazy { KaliEnvironment(this) }
     val terminals by lazy { TerminalManager(this, env) { KaliService.update(this) } }
+    val desktop by lazy { DesktopManager(this, env) { KaliService.update(this) } }
 
     /** Läuft gerade die Kali-Installation? */
     var installing = false
@@ -25,7 +27,7 @@ class KaliApp : Application() {
             KaliService.update(this)
         }
 
-    val hasWork: Boolean get() = installing || terminals.runningCount > 0
+    val hasWork: Boolean get() = installing || desktop.isActive || terminals.runningCount > 0
 
     private val prefs by lazy { getSharedPreferences("app", MODE_PRIVATE) }
 }
