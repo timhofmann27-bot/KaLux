@@ -65,6 +65,8 @@ class MainActivity : ComponentActivity() {
                             Screen.Tools -> ToolsScreen(vm)
                             Screen.Settings -> SettingsScreen(vm)
                             Screen.Apps -> AppDrawerScreen(vm)
+                            Screen.Vault -> VaultScreen(vm)
+                            Screen.Onboarding -> OnboardingScreen(vm)
                         }
                     }
                 }
