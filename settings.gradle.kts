@@ -16,5 +16,5 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "Hexdeck"
+rootProject.name = "KaLux"
 include(":app")

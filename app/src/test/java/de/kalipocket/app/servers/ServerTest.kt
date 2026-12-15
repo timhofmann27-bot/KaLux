@@ -45,11 +45,11 @@ class ServerTest {
         val ssh = java.io.File(rootfs, "root/.ssh").apply { mkdirs() }
         assertFalse(SshKeys.hasDefaultKey(rootfs))
         java.io.File(ssh, "id_ed25519").writeText("privat")
-        java.io.File(ssh, "id_ed25519.pub").writeText("ssh-ed25519 AAAA hexdeck\n")
+        java.io.File(ssh, "id_ed25519.pub").writeText("ssh-ed25519 AAAA kalux\n")
         java.io.File(ssh, "known_hosts").writeText("x")
         java.io.File(ssh, "lose.pub").writeText("ohne privaten Teil")
         assertTrue(SshKeys.hasDefaultKey(rootfs))
-        assertEquals("ssh-ed25519 AAAA hexdeck", SshKeys.publicKey(rootfs))
+        assertEquals("ssh-ed25519 AAAA kalux", SshKeys.publicKey(rootfs))
         assertEquals(listOf("/root/.ssh/id_ed25519"), SshKeys.privateKeys(rootfs))
     }
 }

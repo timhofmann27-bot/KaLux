@@ -20,7 +20,7 @@ object FakeProc {
             procs_blocked 0
         """.trimIndent() + "\n",
         "uptime" to "124.08 932.80\n",
-        "version" to "Linux version 6.1.0-hexdeck (proot) #1 SMP PREEMPT\n",
+        "version" to "Linux version 6.1.0-kalux (proot) #1 SMP PREEMPT\n",
         "vmstat" to "nr_free_pages 136970\nnr_zone_inactive_anon 1\nnr_zone_active_anon 1\n",
     )
 

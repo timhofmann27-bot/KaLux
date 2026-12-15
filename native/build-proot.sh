@@ -22,7 +22,7 @@ API=26
 
 # Temp-Ordner der App (KaliEnvironment.tmpDir). libandroid-shmem merkt sich dort, wem ein
 # benannter gemeinsamer Speicher gehört. Muss beschreibbar sein, sonst hängt shmget() fest.
-APP_TMP=/data/data/io.github.timhofmann27bot.hexdeck/files/tmp/
+APP_TMP=/data/data/io.github.timhofmann27bot.kalux/files/tmp/
 
 die() { echo "build-proot: $*" >&2; exit 1; }
 

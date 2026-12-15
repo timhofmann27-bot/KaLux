@@ -39,7 +39,7 @@ fun LauncherSettings(vm: AppViewModel) {
                 Column(Modifier.weight(1f)) {
                     Text("Als Startbildschirm verwenden", fontWeight = FontWeight.Bold)
                     Text(
-                        "Die Home-Taste führt dann zu Hexdeck statt zum Xiaomi-Startbildschirm. " +
+                        "Die Home-Taste führt dann zu KaLux statt zum Xiaomi-Startbildschirm. " +
                             "Deine Android-Apps findest du in der App-Liste. Die Navigationsleiste bleibt sichtbar.",
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -48,8 +48,8 @@ fun LauncherSettings(vm: AppViewModel) {
             }
             if (vm.launcherMode) {
                 Text(
-                    if (isDefault) "✓ Hexdeck ist dein Startbildschirm."
-                    else "Noch nicht aktiv: Wähle Hexdeck als Standard-Startbildschirm.",
+                    if (isDefault) "✓ KaLux ist dein Startbildschirm."
+                    else "Noch nicht aktiv: Wähle KaLux als Standard-Startbildschirm.",
                     fontSize = 13.sp,
                     color = if (isDefault) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
                 )

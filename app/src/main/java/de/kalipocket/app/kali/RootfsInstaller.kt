@@ -154,12 +154,12 @@ class RootfsInstaller(private val env: KaliEnvironment) {
         val r = env.rootfs
         File(r, "etc").mkdirs()
         File(r, "etc/resolv.conf").apply { delete(); writeText("nameserver 1.1.1.1\nnameserver 8.8.8.8\n") }
-        File(r, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n127.0.1.1 hexdeck\n")
-        File(r, "etc/hostname").writeText("hexdeck\n")
+        File(r, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n127.0.1.1 kalux\n")
+        File(r, "etc/hostname").writeText("kalux\n")
         listOf("tmp", "root", "dev/shm").forEach { File(r, it).mkdirs() }
         File(r, "tmp").setWritable(true, false)
         File(r, "etc/motd").writeText(
-            "\nWillkommen in Hexdeck.\n" +
+            "\nWillkommen in KaLux.\n" +
                 "Tools nachinstallieren: apt update && apt install <tool>\n" +
                 "Nur in eigenen oder freigegebenen Umgebungen testen.\n\n"
         )
