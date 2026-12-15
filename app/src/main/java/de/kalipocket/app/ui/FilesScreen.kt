@@ -421,7 +421,7 @@ private fun PhoneAccess(onAllow: () -> Unit) {
         Text("Zugriff auf den Handy-Speicher", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Damit Hexdeck Fotos, Downloads und andere Dateien zeigen kann. In Kali liegt der Speicher " +
+            "Damit KaLux Fotos, Downloads und andere Dateien zeigen kann. In Kali liegt der Speicher " +
                 "dann unter /sdcard (gilt für neu geöffnete Terminals).",
             style = MaterialTheme.typography.bodyMedium, color = TextSecondary,
         )

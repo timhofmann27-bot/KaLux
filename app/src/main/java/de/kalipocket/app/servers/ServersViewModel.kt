@@ -9,7 +9,7 @@ import de.kalipocket.app.KaliApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Was Hexdeck über SSH in Kali weiß. Wird beim Öffnen des Bildschirms neu gelesen. */
+/** Was KaLux über SSH in Kali weiß. Wird beim Öffnen des Bildschirms neu gelesen. */
 data class SshInfo(
     val clientInstalled: Boolean = true,
     /** Öffentlicher Teil des Standard-Schlüssels, null wenn es keinen gibt. */

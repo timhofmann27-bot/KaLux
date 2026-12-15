@@ -80,7 +80,7 @@ class KaliService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), flags)
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Hexdeck")
+            .setContentTitle("KaLux")
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)

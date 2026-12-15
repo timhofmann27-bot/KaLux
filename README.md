@@ -1,9 +1,9 @@
-# Hexdeck
+# KaLux
 
 Android-App, die Kali Linux ohne Root (proot) in einer eigenen Handy-Oberfläche startet.
 
-> Hexdeck ist ein inoffizielles Projekt und steht in keiner Verbindung zu OffSec.
-> Kali Linux™ ist eine Marke von OffSec. Hexdeck lädt das öffentliche Kali-Rootfs herunter und startet es.
+> KaLux ist ein inoffizielles Projekt und steht in keiner Verbindung zu OffSec.
+> Kali Linux™ ist eine Marke von OffSec. KaLux lädt das öffentliche Kali-Rootfs herunter und startet es.
 
 **Stand: Meilenstein 1 bis 5:** Handy-Startbildschirm im Vollbild, Kali-Installer, Terminal mit Tabs, Tool-Hilfe mit Karten, Vordergrund-Dienst und Akku-Assistent.
 

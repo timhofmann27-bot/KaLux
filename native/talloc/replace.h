@@ -33,10 +33,10 @@
 #endif
 
 /* Löscht Speicher so, dass der Compiler es nicht wegoptimiert. Bionic hat das erst später. */
-static inline void *hexdeck_memset_explicit(void *dest, int c, size_t n)
+static inline void *kalux_memset_explicit(void *dest, int c, size_t n)
 {
 	memset(dest, c, n);
 	__asm__ volatile("" : : "r"(dest) : "memory");
 	return dest;
 }
-#define memset_explicit hexdeck_memset_explicit
+#define memset_explicit kalux_memset_explicit

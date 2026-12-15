@@ -1,4 +1,4 @@
-<p>Hexdeck macht dein Handy zum tragbaren Pentest-Rechner. Die App startet Kali Linux ohne Root (über proot) in einer eigenen, für das Handy gebauten Oberfläche.</p>
+<p>KaLux macht dein Handy zum tragbaren Pentest-Rechner. Die App startet Kali Linux ohne Root (über proot) in einer eigenen, für das Handy gebauten Oberfläche.</p>
 
 <p><b>Funktionen</b></p>
 <ul>
@@ -17,5 +17,5 @@
 <ul>
 <li>Kali Linux und alle Tools, die du nachinstallierst, kommen von den Kali-Servern, nicht aus diesem Store, und werden von ihm nicht geprüft.</li>
 <li>Teste nur Geräte und Netze, die dir gehören oder für die du eine ausdrückliche Erlaubnis hast.</li>
-<li>Hexdeck ist ein inoffizielles Projekt und steht in keiner Verbindung zu OffSec. Kali Linux™ ist eine Marke von OffSec.</li>
+<li>KaLux ist ein inoffizielles Projekt und steht in keiner Verbindung zu OffSec. Kali Linux™ ist eine Marke von OffSec.</li>
 </ul>

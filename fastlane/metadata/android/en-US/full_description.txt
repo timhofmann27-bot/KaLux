@@ -1,4 +1,4 @@
-<p>Hexdeck turns your phone into a portable penetration-testing workstation. It runs Kali Linux without root (via proot) inside its own phone-friendly interface.</p>
+<p>KaLux turns your phone into a portable penetration-testing workstation. It runs Kali Linux without root (via proot) inside its own phone-friendly interface.</p>
 
 <p><b>Features</b></p>
 <ul>
@@ -17,5 +17,5 @@
 <ul>
 <li>Kali Linux and all tools you install later are downloaded from the Kali servers, not from this store, and are not reviewed by it.</li>
 <li>Only test devices and networks you own or have explicit permission to test.</li>
-<li>Hexdeck is an unofficial project and is not affiliated with or endorsed by OffSec. Kali Linux™ is a trademark of OffSec.</li>
+<li>KaLux is an unofficial project and is not affiliated with or endorsed by OffSec. Kali Linux™ is a trademark of OffSec.</li>
 </ul>
