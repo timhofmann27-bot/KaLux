@@ -19,10 +19,11 @@ Android-App, die Kali Linux ohne Root (proot) in einer eigenen Handy-Oberfläche
 ### proot aus dem Quellcode
 
 Beim ersten Build übersetzt Gradle **proot**, **libtalloc** und **libandroid-shmem** aus dem Quellcode und legt
-sie in `app/src/main/jniLibs/<abi>/` ab. Das erledigt `native/build-proot.sh`. Die Quellpakete lädt das Skript
-selbst; Version und SHA-256 stehen fest darin.
+sie in `app/src/main/jniLibs/<abi>/` ab. Das erledigt `native/build-proot.sh`. Die Quellen liegen
+versioniert unter `native/third_party/` (Herkunft und Lizenzen siehe `native/third_party/README.md`);
+der Build braucht kein Netzwerk.
 
-Dafür nötig sind Linux oder WSL mit `bash`, `curl`, `make` und `awk` sowie das **Android NDK r29**:
+Dafür nötig sind Linux oder WSL mit `bash`, `make` und `awk` sowie das **Android NDK r29**:
 
 ```bash
 sdkmanager 'ndk;29.0.14206865'
