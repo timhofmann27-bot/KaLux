@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Mouse
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Terminal
@@ -133,7 +134,7 @@ private fun Setup(vm: AppViewModel) {
     Message(
         vm,
         "Kali bekommt einmalig den XFCE-Desktop mit Dateimanager, Texteditor und Firefox, " +
-            "etwa 1,5 bis 2 GB. Die Installation läuft im Terminal. Geh danach hierher zurück.",
+            "etwa 1,2 GB. Die Installation läuft im Terminal. Geh danach hierher zurück.",
     ) {
         if (extras.isNotEmpty() || apps.isNotEmpty()) Column(Modifier.weight(1f, fill = false)) {
             Text("Auf Wunsch gleich mitinstallieren:", fontWeight = FontWeight.Bold)
@@ -202,7 +203,7 @@ private fun RunningDesktop(vm: AppViewModel) {
         val shown = if (onMonitor) MonitorPresentation.show(context, monitor!!, desktop) else null
         onDispose { shown?.dismiss() }
     }
-    LaunchedEffect(view, onMonitor) { view?.setOnMonitor(onMonitor) }
+    LaunchedEffect(view, onMonitor) { view?.showOnMonitor(onMonitor) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         if (!fullscreen) {

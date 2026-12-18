@@ -268,6 +268,9 @@ class DesktopManager(
             "tigervnc-standalone-server", "dbus-x11", "fonts-dejavu-core",
             "xfce4", "xfce4-terminal", "mousepad", "kali-themes", "adwaita-icon-theme",
             "wmctrl", "x11-utils", "firefox-esr",
+            // Kalis Standardleiste braucht diese Plugins, sonst bleibt sie leer und meldet Fehler.
+            "xfce4-whiskermenu-plugin", "xfce4-cpugraph-plugin", "xfce4-genmon-plugin",
+            "xfce4-notifyd", "xfce4-power-manager-plugins",
         )
 
         private const val START_TIMEOUT_MS = 30_000
@@ -276,7 +279,7 @@ class DesktopManager(
 
         /** Aktiviert das Fenster nach dem gerade aktiven, Leiste und Hintergrund ausgenommen. */
         private const val NEXT_WINDOW =
-            "a=\$((\$(xprop -root _NET_ACTIVE_WINDOW | awk '{print \$NF}'))); f=; n=; hit=; " +
+            "a=\$((\$(xprop -root _NET_ACTIVE_WINDOW | awk '{print \$5}' | tr -d ,))); f=; n=; hit=; " +
                 "for w in \$(wmctrl -l | awk '\$2 != -1 {print \$1}'); do [ -z \"\$f\" ] && f=\$w; " +
                 "if [ -n \"\$hit\" ]; then n=\$w; break; fi; [ \$((w)) -eq \$a ] && hit=1; done; " +
                 "[ -n \"\${n:-\$f}\" ] && wmctrl -i -a \"\${n:-\$f}\""

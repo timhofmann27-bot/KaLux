@@ -78,7 +78,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
     var onMonitor by mutableStateOf(false)
         private set
 
-    fun setOnMonitor(value: Boolean) {
+    fun showOnMonitor(value: Boolean) {
         if (value == onMonitor) return
         onMonitor = value
         desktopWidth = 0
