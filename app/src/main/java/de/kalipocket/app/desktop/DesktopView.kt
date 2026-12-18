@@ -32,7 +32,10 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
     private val prefs = context.getSharedPreferences("desktop", Context.MODE_PRIVATE)
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val transform = Matrix()
-    private val frameCallback: () -> Unit = { postInvalidateOnAnimation() }
+    private val frameCallback: () -> Unit = {
+        if (onMonitor) post(::syncToDesktopSize) else postInvalidateOnAnimation()
+    }
+    private val hint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val density = resources.displayMetrics.density
 
     /** Strg und Alt aus der Zusatzleiste gelten für die nächste Taste. */
@@ -54,21 +57,69 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
         pointer = desktop::pointer,
     )
 
-    var touchMode by mutableStateOf(
-        TouchMode.entries.find { it.name == prefs.getString("touchMode", null) } ?: TouchMode.Touch
-    )
+    // Standard ist das Trackpad wie am Laptop. Touch gibt es unter „Erweiterte Einstellungen“.
+    private var chosenMode =
+        TouchMode.entries.find { it.name == prefs.getString("touchMode", null) } ?: TouchMode.Trackpad
+
+    /** Was Finger gerade bewirken. Läuft das Bild auf dem Monitor, ist das Handy immer ein Trackpad. */
+    var touchMode by mutableStateOf(chosenMode)
         private set
 
-    fun switchTouchMode() {
+    fun setChosenMode(mode: TouchMode) {
+        chosenMode = mode
+        prefs.edit().putString("touchMode", mode.name).apply()
+        applyMode()
+    }
+
+    /**
+     * Zeigt ein externer Monitor das Bild, bleibt das Handy dunkel und dient als Trackpad und Tastatur.
+     * Die Größe des Desktops bestimmt dann der Monitor.
+     */
+    var onMonitor by mutableStateOf(false)
+        private set
+
+    fun setOnMonitor(value: Boolean) {
+        if (value == onMonitor) return
+        onMonitor = value
+        desktopWidth = 0
+        desktopHeight = 0
+        offsetY = 0f
+        applyMode()
+        if (value) {
+            if (hasWindowFocus()) requestPointerCapture()
+            syncToDesktopSize()
+        } else {
+            releasePointerCapture()
+            fitDesktop()
+        }
+        invalidate()
+    }
+
+    private fun applyMode() {
         removeCallbacks(longPress)
-        touchMode = if (touchMode == TouchMode.Touch) TouchMode.Trackpad else TouchMode.Touch
-        gestures.mode = touchMode
-        prefs.edit().putString("touchMode", touchMode.name).apply()
+        val mode = if (onMonitor) TouchMode.Trackpad else chosenMode
+        if (mode != touchMode) {
+            touchMode = mode
+            gestures.mode = mode
+        }
+    }
+
+    /** Übernimmt die vom Monitor gesetzte Desktopgröße fürs Trackpad. */
+    private fun syncToDesktopSize() {
+        val (w, h) = desktop.size()
+        if (w == 0 || (w == gestures.width && h == gestures.height)) return
+        gestures.zoom = 1f
+        gestures.width = w
+        gestures.height = h
+        gestures.center()
     }
 
     init {
         gestures.mode = touchMode
         isFocusable = true
+        hint.color = Color.argb(150, 255, 255, 255)
+        hint.textSize = 15 * density
+        hint.textAlign = Paint.Align.CENTER
         isFocusableInTouchMode = true
         keepScreenOn = true
         setBackgroundColor(Color.BLACK)
@@ -87,6 +138,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
     }
 
     override fun onDetachedFromWindow() {
+        releasePointerCapture()
         removeCallbacks(fit)
         cancelGesture()
         desktop.detach(frameCallback)
@@ -107,7 +159,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
      * bleibt die Höhe und das Bild wird verschoben.
      */
     private fun fitDesktop() {
-        if (width == 0 || height == 0) return
+        if (width == 0 || height == 0 || onMonitor) return
         val first = desktopWidth == 0
         val w = (width / zoom).roundToInt()
         val keyboardOpen = ViewCompat.getRootWindowInsets(this)?.isVisible(WindowInsetsCompat.Type.ime()) == true
@@ -126,6 +178,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
 
     /** Verschiebt das Bild so, dass die Desktop-Zeile [y] zu sehen ist. */
     private fun keepVisible(y: Int) {
+        if (onMonitor) return
         val hidden = maxOf(0f, desktopHeight * zoom - height)
         offsetY = (y * zoom - height + 48 * density).coerceIn(0f, hidden)
         invalidate()
@@ -133,6 +186,7 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
 
     /** Schiebt das Bild bei offener Tastatur nur so weit, dass der Zeiger zu sehen bleibt. */
     private fun followPointer() {
+        if (onMonitor) return
         val top = gestures.y * zoom
         val margin = 48 * density
         val hidden = maxOf(0f, desktopHeight * zoom - height)
@@ -145,6 +199,12 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
 
     override fun onDraw(canvas: Canvas) {
         canvas.clipRect(0, 0, width, height) // Compose schneidet nicht selbst ab
+        if (onMonitor) {
+            val y = height / 2f
+            canvas.drawText("Das Bild läuft auf dem Monitor.", width / 2f, y - hint.textSize, hint)
+            canvas.drawText("Hier wischen bewegt den Mauszeiger.", width / 2f, y + hint.textSize * 0.6f, hint)
+            return
+        }
         desktop.withBitmap { bitmap ->
             transform.setScale(zoom, zoom)
             transform.postTranslate(0f, -offsetY)
@@ -193,18 +253,47 @@ class DesktopView(context: Context, private val desktop: DesktopManager) : View(
         return true
     }
 
-    private fun onMouse(event: MotionEvent): Boolean {
+    // Eine Maus am Handy zeigt auf den Handybildschirm. Läuft das Bild auf dem Monitor,
+    // fängt die Ansicht die Maus ein und bekommt nur noch Bewegungen.
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus && onMonitor) requestPointerCapture()
+    }
+
+    override fun onCapturedPointerEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_SCROLL) {
+            val up = event.getAxisValue(MotionEvent.AXIS_VSCROLL) > 0
+            gestures.click(if (up) TouchGestures.WHEEL_UP else TouchGestures.WHEEL_DOWN)
+            return true
+        }
+        gestures.moveBy(event.x, event.y, mouseButtons(event))
+        return true
+    }
+
+    private fun mouseButtons(event: MotionEvent): Int {
         val state = event.buttonState
         var buttons = 0
         if (state and MotionEvent.BUTTON_PRIMARY != 0) buttons = buttons or TouchGestures.LEFT
         if (state and MotionEvent.BUTTON_TERTIARY != 0) buttons = buttons or TouchGestures.MIDDLE
         if (state and MotionEvent.BUTTON_SECONDARY != 0) buttons = buttons or TouchGestures.RIGHT
-        gestures.moveTo(event.x, event.y, buttons)
+        return buttons
+    }
+
+    private fun onMouse(event: MotionEvent): Boolean {
+        if (onMonitor) {
+            requestPointerCapture()
+            return true
+        }
+        gestures.moveTo(event.x, event.y, mouseButtons(event))
         return true
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
         if (!event.isFromSource(InputDevice.SOURCE_MOUSE)) return super.onGenericMotionEvent(event)
+        if (onMonitor) {
+            requestPointerCapture()
+            return true
+        }
         if (event.actionMasked == MotionEvent.ACTION_SCROLL) {
             gestures.moveTo(event.x, event.y)
             val up = event.getAxisValue(MotionEvent.AXIS_VSCROLL) > 0

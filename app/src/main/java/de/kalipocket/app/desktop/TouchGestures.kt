@@ -56,6 +56,9 @@ class TouchGestures(
 
     fun center() = place(width / 2f, height / 2f, 0)
 
+    /** Bewegt den Zeiger um Mausbewegungen in Desktop-Punkten, etwa von einer eingefangenen Maus. */
+    fun moveBy(dx: Float, dy: Float, buttons: Int = 0) = place(cursorX + dx, cursorY + dy, buttons)
+
     private fun place(newX: Float, newY: Float, buttons: Int) {
         cursorX = newX.coerceIn(0f, (width - 1).toFloat())
         cursorY = newY.coerceIn(0f, (height - 1).toFloat())

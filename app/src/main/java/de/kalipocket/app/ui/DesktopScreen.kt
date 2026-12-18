@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +30,8 @@ import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.Mouse
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.TouchApp
@@ -37,12 +39,16 @@ import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,6 +69,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import de.kalipocket.app.AppViewModel
 import de.kalipocket.app.desktop.DesktopApp
+import de.kalipocket.app.desktop.DesktopExtra
+import de.kalipocket.app.desktop.MonitorPresentation
 import de.kalipocket.app.desktop.DesktopManager
 import de.kalipocket.app.desktop.DesktopState
 import de.kalipocket.app.desktop.DesktopView
@@ -87,15 +96,16 @@ fun DesktopScreen(vm: AppViewModel) {
             else -> Message(
                 vm,
                 (state as? DesktopState.Failed)?.let { "Der Desktop wurde beendet. ${it.message}" }
-                    ?: "Oben in der Leiste wechselst du zwischen Touch (Wischen scrollt) und Trackpad " +
-                        "(Wischen bewegt den Mauszeiger).",
+                    ?: "Dein Kali-Desktop mit Startmenü, Fenstern und Taskleiste. Der Bildschirm ist ein " +
+                        "Trackpad: Wischen bewegt den Mauszeiger, Tippen klickt. Steckst du einen Monitor an, " +
+                        "läuft der Desktop dort in voller Größe.",
             ) { Button(onClick = desktop::start) { Text("Desktop starten") } }
         }
     }
 }
 
 @Composable
-private fun Message(vm: AppViewModel, text: String, action: @Composable () -> Unit) {
+private fun Message(vm: AppViewModel, text: String, action: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
@@ -115,40 +125,57 @@ private fun Message(vm: AppViewModel, text: String, action: @Composable () -> Un
 /** Erste Einrichtung. Was angehakt ist, wird gleich mitinstalliert. */
 @Composable
 private fun Setup(vm: AppViewModel) {
-    val available = remember { TerminalApp.entries.filterNot { it.isInstalled(vm.env.rootfs) } }
-    var chosen by rememberSaveable { mutableStateOf(emptyList<TerminalApp>()) }
+    val rootfs = vm.env.rootfs
+    val extras = remember { DesktopExtra.entries.filterNot { it.isInstalled(rootfs) } }
+    val apps = remember { TerminalApp.entries.filterNot { it.isInstalled(rootfs) } }
+    var chosenExtras by rememberSaveable { mutableStateOf(emptyList<DesktopExtra>()) }
+    var chosenApps by rememberSaveable { mutableStateOf(emptyList<TerminalApp>()) }
     Message(
         vm,
-        "Für grafische Programme braucht Kali einmalig einen Grafikserver und eine " +
-            "Fensterverwaltung. Die Installation läuft im Terminal. Geh danach hierher zurück.",
+        "Kali bekommt einmalig den XFCE-Desktop mit Dateimanager, Texteditor und Firefox, " +
+            "etwa 1,5 bis 2 GB. Die Installation läuft im Terminal. Geh danach hierher zurück.",
     ) {
-        if (available.isNotEmpty()) Column {
+        if (extras.isNotEmpty() || apps.isNotEmpty()) Column(Modifier.weight(1f, fill = false)) {
             Text("Auf Wunsch gleich mitinstallieren:", fontWeight = FontWeight.Bold)
-            available.forEach { app ->
-                val checked = app in chosen
-                Row(
-                    Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox) {
-                        chosen = if (it) chosen + app else chosen - app
-                    }.padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked, onCheckedChange = null)
-                    AppLabel(app)
+            LazyColumn {
+                items(extras, key = { it.name }) { extra ->
+                    Choice(extra.label, extra.info, extra in chosenExtras) {
+                        chosenExtras = if (it) chosenExtras + extra else chosenExtras - extra
+                    }
+                }
+                items(apps, key = { it.name }) { app ->
+                    Choice(app.label, app.info, app in chosenApps) {
+                        chosenApps = if (it) chosenApps + app else chosenApps - app
+                    }
                 }
             }
         }
         Button(onClick = {
-            vm.runInTerminal(TerminalApp.installCommand(chosen, DesktopManager.PACKAGES), execute = true)
+            vm.runInTerminal(
+                DesktopExtra.installCommand(chosenExtras, chosenApps, DesktopManager.PACKAGES), execute = true,
+            )
         }) { Text("Einrichten") }
     }
 }
 
 @Composable
-private fun AppLabel(app: TerminalApp, prefix: String = "") {
+private fun Choice(label: String, info: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked, onCheckedChange = null)
+        Label(label, info)
+    }
+}
+
+@Composable
+private fun Label(label: String, info: String) {
     Column {
-        Text(prefix + app.label, fontSize = 16.sp)
-        Text(app.info, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, fontSize = 16.sp)
+        Text(info, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -157,8 +184,25 @@ private fun RunningDesktop(vm: AppViewModel) {
     val desktop = vm.desktop
     var view by remember { mutableStateOf<DesktopView?>(null) }
     var fullscreen by rememberSaveable { mutableStateOf(false) }
-    var showApps by rememberSaveable { mutableStateOf(true) }
+    // XFCE hat ein eigenes Startmenü. Die Liste hier ist die große Variante für Finger.
+    var showApps by rememberSaveable { mutableStateOf(false) }
+    var showAdvanced by remember { mutableStateOf(false) }
     fun leave() { view?.hideKeyboard(); vm.back() }
+
+    // Externer Monitor: Dort läuft das Bild, das Handy wird Trackpad und Tastatur.
+    val context = LocalContext.current
+    var monitor by remember { mutableStateOf<android.view.Display?>(null) }
+    var useMonitor by rememberSaveable { mutableStateOf(true) }
+    DisposableEffect(Unit) {
+        val stop = MonitorPresentation.watch(context) { monitor = it }
+        onDispose { stop() }
+    }
+    val onMonitor = monitor != null && useMonitor
+    DisposableEffect(monitor, onMonitor) {
+        val shown = if (onMonitor) MonitorPresentation.show(context, monitor!!, desktop) else null
+        onDispose { shown?.dismiss() }
+    }
+    LaunchedEffect(view, onMonitor) { view?.setOnMonitor(onMonitor) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         if (!fullscreen) {
@@ -169,18 +213,18 @@ private fun RunningDesktop(vm: AppViewModel) {
                 BarButton(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") { leave() }
                 BarButton(Icons.Filled.Apps, "Programme") { view?.hideKeyboard(); showApps = !showApps }
                 Spacer(Modifier.weight(1f))
-                view?.let { v ->
-                    val touch = v.touchMode == TouchMode.Touch
-                    BarButton(if (touch) Icons.Filled.TouchApp else Icons.Filled.Mouse, "Touch oder Trackpad") {
-                        v.switchTouchMode()
-                        Toast.makeText(v.context, v.touchMode.help, Toast.LENGTH_LONG).show()
+                if (monitor != null) {
+                    BarButton(Icons.Filled.Monitor, if (onMonitor) "Bild aufs Handy holen" else "Bild auf den Monitor") {
+                        useMonitor = !useMonitor
                     }
                 }
-                BarButton(Icons.Filled.ZoomOut, "Kleiner") { view?.changeZoom(larger = false) }
-                BarButton(Icons.Filled.ZoomIn, "Größer") { view?.changeZoom(larger = true) }
                 BarButton(Icons.Filled.Keyboard, "Tastatur") { view?.showKeyboard() }
                 BarButton(Icons.Filled.Fullscreen, "Vollbild") { showApps = false; fullscreen = true }
                 BarButton(Icons.Filled.PowerSettingsNew, "Desktop beenden") { view?.hideKeyboard(); desktop.stop() }
+                Box {
+                    BarButton(Icons.Filled.MoreVert, "Erweiterte Einstellungen") { showAdvanced = true }
+                    view?.let { v -> AdvancedMenu(v, showAdvanced, onMonitor) { showAdvanced = false } }
+                }
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -201,13 +245,58 @@ private fun BarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     IconButton(onClick = onClick) { Icon(icon, label, tint = Color.White) }
 }
 
-/** Alle installierten grafischen Programme zum Antippen. */
+/** Seltener gebrauchte Einstellungen: Fingerbedienung und Größe der Darstellung am Handy. */
+@Composable
+private fun AdvancedMenu(view: DesktopView, expanded: Boolean, onMonitor: Boolean, onClose: () -> Unit) {
+    DropdownMenu(expanded, onDismissRequest = onClose) {
+        Text(
+            "Erweiterte Einstellungen", fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        if (onMonitor) {
+            Text(
+                "Mit Monitor ist das Handy immer ein Trackpad.", fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        } else {
+            TouchMode.entries.forEach { mode ->
+                DropdownMenuItem(
+                    text = { Text(if (mode == TouchMode.Trackpad) "Finger: Trackpad (Standard)" else "Finger: direkt tippen") },
+                    leadingIcon = {
+                        Icon(if (mode == TouchMode.Touch) Icons.Filled.TouchApp else Icons.Filled.Mouse, null)
+                    },
+                    trailingIcon = { if (view.touchMode == mode) Text("✓") },
+                    onClick = {
+                        view.setChosenMode(mode)
+                        Toast.makeText(view.context, mode.help, Toast.LENGTH_LONG).show()
+                        onClose()
+                    },
+                )
+            }
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text("Darstellung kleiner") },
+                leadingIcon = { Icon(Icons.Filled.ZoomOut, null) },
+                onClick = { view.changeZoom(larger = false) },
+            )
+            DropdownMenuItem(
+                text = { Text("Darstellung größer") },
+                leadingIcon = { Icon(Icons.Filled.ZoomIn, null) },
+                onClick = { view.changeZoom(larger = true) },
+            )
+        }
+    }
+}
+
+/** Alle installierten grafischen Programme zum Antippen, dazu Programme zum Nachinstallieren. */
 @Composable
 private fun AppMenu(vm: AppViewModel, onLaunch: (DesktopApp) -> Unit) {
     val apps by produceState<List<DesktopApp>?>(null) {
         value = withContext(Dispatchers.IO) { installedDesktopApps(vm.env.rootfs) }
     }
     val missing = remember { TerminalApp.entries.filterNot { it.isInstalled(vm.env.rootfs) } }
+    val missingExtras = remember { DesktopExtra.entries.filterNot { it.isInstalled(vm.env.rootfs) } }
     LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         item {
             Text("Programme", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp))
@@ -225,16 +314,14 @@ private fun AppMenu(vm: AppViewModel, onLaunch: (DesktopApp) -> Unit) {
                 Text(app.name, fontSize = 16.sp)
             }
         }
+        items(missingExtras, key = { "extra-${it.name}" }) { extra ->
+            InstallRow(extra.label, extra.info) {
+                vm.runInTerminal(DesktopExtra.installCommand(listOf(extra)), execute = true)
+            }
+        }
         items(missing, key = { "install-${it.name}" }) { app ->
-            Row(
-                Modifier.fillMaxWidth().clickable {
-                    vm.runInTerminal(TerminalApp.installCommand(listOf(app)), execute = true)
-                }.padding(16.dp, 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Filled.Download, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                AppLabel(app, prefix = "Installieren: ")
+            InstallRow(app.label, app.info) {
+                vm.runInTerminal(TerminalApp.installCommand(listOf(app)), execute = true)
             }
         }
         item {
@@ -245,6 +332,18 @@ private fun AppMenu(vm: AppViewModel, onLaunch: (DesktopApp) -> Unit) {
                 modifier = Modifier.padding(16.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun InstallRow(label: String, info: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp, 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Download, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Label("Installieren: $label", info)
     }
 }
 

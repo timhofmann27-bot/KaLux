@@ -30,15 +30,19 @@ enum class TerminalApp(
 
     /** Danach bleibt eine Shell offen, sonst verschwänden Fehlermeldungen mit dem Fenster. */
     fun desktopApp(rootfs: File): DesktopApp {
-        val terminal = if (hasProgram(rootfs, "alacritty")) "alacritty" else "xterm"
+        val terminal = when {
+            hasProgram(rootfs, "alacritty") -> "alacritty -e"
+            hasProgram(rootfs, "xfce4-terminal") -> "xfce4-terminal -x"
+            else -> "xterm -e"
+        }
         val steps = listOfNotNull(fix, beforeStart, program, "exec bash -l").joinToString("; ")
-        return DesktopApp(label, "$terminal -e bash -lc '$steps'", terminal = true)
+        return DesktopApp(label, "$terminal bash -lc '$steps'", terminal = true)
     }
 
     companion object {
         private val BIN_DIRS = listOf("usr/local/bin", "usr/bin")
 
-        private fun hasProgram(rootfs: File, name: String) = BIN_DIRS.any { File(rootfs, "$it/$name").exists() }
+        fun hasProgram(rootfs: File, name: String) = BIN_DIRS.any { File(rootfs, "$it/$name").exists() }
 
         /** Installiert [apps] und vorher [packages] aus Kali. */
         fun installCommand(apps: Collection<TerminalApp>, packages: List<String> = emptyList()): String {
