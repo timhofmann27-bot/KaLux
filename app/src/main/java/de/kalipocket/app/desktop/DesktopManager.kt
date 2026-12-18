@@ -350,6 +350,8 @@ class DesktopManager(
                 done
                 touch "${'$'}HOME/.config/kalux-desktop-look"
             fi
+            # Leere Menüeinträge (von einer früheren, fehlerhaften Programmanpassung) stören das Menü.
+            find "${'$'}HOME/.local/share/applications" -name '*.desktop' -empty -delete 2>/dev/null
             xfce4-session </dev/null &
             while IFS= read -r line; do
                 # script gibt dem Programm ein Pseudo-Terminal, ohne das manche Terminalprogramme nicht starten

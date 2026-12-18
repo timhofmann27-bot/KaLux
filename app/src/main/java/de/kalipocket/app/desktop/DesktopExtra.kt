@@ -50,6 +50,8 @@ enum class DesktopExtra(
 
 /** Legt einen eigenen Menüeintrag an, der [program] mit [flags] startet. Er verdeckt den aus dem Paket. */
 private fun chromiumLauncher(program: String, flags: String) =
-    "mkdir -p /root/.local/share/applications && " +
-        "sed -E \"s|^(Exec=[^ ]*$program)|\\1 $flags|\" /usr/share/applications/$program.desktop " +
-        "> /root/.local/share/applications/$program.desktop"
+    // Den Namen der Paketdatei nicht raten: Fehlt sie, entstünde sonst ein leerer, kaputter Eintrag.
+    "src=\$(grep -l \"^Exec=[^ ]*$program\" /usr/share/applications/*.desktop | head -n 1); " +
+        "[ -n \"\$src\" ] && mkdir -p /root/.local/share/applications && " +
+        "sed -E \"s|^(Exec=[^ ]*$program)|\\1 $flags|\" \"\$src\" " +
+        "> /root/.local/share/applications/\$(basename \"\$src\")"
