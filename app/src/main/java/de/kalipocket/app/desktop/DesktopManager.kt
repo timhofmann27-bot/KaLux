@@ -292,6 +292,30 @@ class DesktopManager(
          */
         private val SCRIPT = """
             export XDG_RUNTIME_DIR=/tmp/runtime-root XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce
+            # Kalis Bildbibliothek (gdk-pixbuf mit glycin) startet jeden Bildlader in einer bwrap-Sandbox.
+            # Unter proot geht bwrap nicht, glycin merkt das nicht, und Leiste, Dateimanager und
+            # Hintergrund stürzen ab: Der Desktop bleibt schwarz. Der Ersatz in /usr/local/bin steht im
+            # PATH vorn, startet das Programm ohne Sandbox und übersteht Updates von bubblewrap.
+            if ! /usr/bin/bwrap --ro-bind / / true 2>/dev/null; then
+                mkdir -p /usr/local/bin
+                cat > /usr/local/bin/bwrap <<'EOF'
+            #!/bin/sh
+            # KaLux: bwrap geht unter proot nicht. Startet das Programm ohne Sandbox.
+            while [ ${'$'}# -gt 0 ]; do
+                case "${'$'}1" in
+                    --) shift; break ;;
+                    --setenv) export "${'$'}2=${'$'}3"; shift 3 ;;
+                    --unsetenv|--chdir|--dev|--proc|--tmpfs|--dir|--seccomp|--add-seccomp-fd|--info-fd|--json-status-fd|--block-fd|--sync-fd|--userns|--userns2|--pidns|--uid|--gid|--hostname|--perms|--size|--remount-ro|--exec-label|--file-label|--cap-add|--cap-drop|--lock-file|--args) shift 2 ;;
+                    --bind|--bind-try|--ro-bind|--ro-bind-try|--dev-bind|--dev-bind-try|--symlink|--chmod|--file|--bind-data|--ro-bind-data|--bind-fd|--ro-bind-fd) shift 3 ;;
+                    --clearenv) shift ;;
+                    --*) shift ;;
+                    *) break ;;
+                esac
+            done
+            exec "${'$'}@"
+            EOF
+                chmod 755 /usr/local/bin/bwrap
+            fi
             mkdir -p -m 700 "${'$'}XDG_RUNTIME_DIR"
             mkdir -p -m 1777 /tmp/.X11-unix
             number="${'$'}{DISPLAY#:}"
