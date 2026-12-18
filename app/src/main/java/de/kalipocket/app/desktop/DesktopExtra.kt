@@ -20,9 +20,8 @@ enum class DesktopExtra(
         "wireshark", listOf("wireshark"),
     ),
     Code(
-        "Code-OSS", "Quelloffene Fassung von VS Code, etwa 400 MB", "code-oss", listOf("code-oss"),
-        // Electron startet in proot nur ohne Sandbox und als root nur mit eigenem Datenordner.
-        fix = chromiumLauncher("code-oss", "--no-sandbox --user-data-dir=/root/.config/Code-OSS-KaLux"),
+        "Code-OSS", "Quelloffene Fassung von VS Code, etwa 2,5 GB", "code-oss", listOf("code-oss"),
+        fix = CODE_OSS_ENTRY,
     ),
     Chromium(
         "Chromium", "Zweiter Browser, etwa 300 MB", "chromium", listOf("chromium"),
@@ -48,10 +47,13 @@ enum class DesktopExtra(
     }
 }
 
-/** Legt einen eigenen Menüeintrag an, der [program] mit [flags] startet. Er verdeckt den aus dem Paket. */
-private fun chromiumLauncher(program: String, flags: String) =
-    // Den Namen der Paketdatei nicht raten: Fehlt sie, entstünde sonst ein leerer, kaputter Eintrag.
-    "src=\$(grep -l \"^Exec=[^ ]*$program\" /usr/share/applications/*.desktop | head -n 1); " +
-        "[ -n \"\$src\" ] && mkdir -p /root/.local/share/applications && " +
-        "sed -E \"s|^(Exec=[^ ]*$program)|\\1 $flags|\" \"\$src\" " +
-        "> /root/.local/share/applications/\$(basename \"\$src\")"
+/**
+ * Kalis code-oss bringt keinen Menüeintrag mit, darum ein eigener. Electron startet in proot nur
+ * ohne Sandbox und als root nur mit eigenem Datenordner.
+ */
+private const val CODE_OSS_ENTRY =
+    "mkdir -p /root/.local/share/applications && printf \"%s\\n\" \"[Desktop Entry]\" \"Type=Application\" " +
+        "\"Name=Code - OSS\" \"Comment=Quelloffene Fassung von VS Code\" " +
+        "\"Exec=/usr/lib/code-oss/code-oss --no-sandbox --user-data-dir=/root/.config/Code-OSS-KaLux %F\" " +
+        "\"Icon=accessories-text-editor\" \"Categories=Development;IDE;\" \"StartupWMClass=code-oss\" " +
+        "> /root/.local/share/applications/code-oss.desktop"
