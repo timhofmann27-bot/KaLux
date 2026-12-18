@@ -101,4 +101,13 @@ class TouchGesturesTest {
         trackpad.tapAt(2200)
         assertEquals(1, keyboardOpened)
     }
+
+    @Test fun `Eingefangene Maus bewegt den Zeiger relativ und bleibt im Bild`() {
+        val g = gestures(TouchMode.Trackpad)
+        g.center()
+        g.moveBy(10f, -20f, TouchGestures.LEFT)
+        assertEquals(Triple(260, 480, TouchGestures.LEFT), events.last())
+        g.moveBy(-10_000f, 10_000f)
+        assertEquals(Triple(0, 999, 0), events.last())
+    }
 }

@@ -124,9 +124,10 @@ fun HomeScreen(
             else vm.open(Screen.Desktop)
         },
         Tile("Server & SSH", "Per SSH verbinden", KpIcons.Server) { vm.open(Screen.Servers) },
+        // Die fünfte Kachel steht allein in der letzten Reihe und ist darum breit.
+        Tile("Desktop", "Kali mit Fenstern und Startmenü, wie am PC", KpIcons.Desktop) { vm.open(Screen.Desktop) },
     ).map { if (it.onClick == null) it.copy(soon = true, onClick = { soon(it.label) }) else it }
     val more = buildList {
-        add(Tile("Desktop", "Grafische Kali-Programme", KpIcons.Desktop) { vm.open(Screen.Desktop) })
         add(Tile("Tool-Hilfe", "Werkzeuge mit Beispielen", KpIcons.Guide) { vm.openTools(null) })
         add(Tile("Pakete", "Tools nachinstallieren", KpIcons.Package) { vm.open(Screen.Packages) })
         onOpenVault?.let { add(Tile("Tresor", "Geschützter Ordner", KpIcons.Shield, onClick = it)) }
@@ -287,7 +288,7 @@ private fun ScopeTabs(titles: List<String>, pager: PagerState) {
     }
 }
 
-/** Bereich „Start“: Begrüßung, Terminal groß, die vier Haupt-Apps als Kacheln. */
+/** Bereich „Start“: Begrüßung, Terminal groß, die Haupt-Apps als Kacheln. */
 @Composable
 private fun StartScope(terminal: Tile, main: List<Tile>, installed: Boolean) {
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {

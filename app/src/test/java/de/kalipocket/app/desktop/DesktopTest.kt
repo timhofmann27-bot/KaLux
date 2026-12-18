@@ -110,4 +110,22 @@ class DesktopTest {
         assertEquals(listOf("size 2 2", "connected", "copy 0 1", "frame"), events)
         assertArrayEquals(intArrayOf(0xFF010203.toInt(), 0xFF040506.toInt()), row)
     }
+
+    @Test fun `Zusatzprogramme kommen mit Grundpaketen und Anpassung in einen Befehl`() {
+        val cmd = DesktopExtra.installCommand(listOf(DesktopExtra.Code), base = listOf("xfce4"))
+        assertTrue(cmd.contains("--no-install-recommends xfce4 code-oss && {"))
+        assertTrue(cmd.contains("--no-sandbox --user-data-dir="))
+        assertTrue(!DesktopExtra.installCommand(listOf(DesktopExtra.Burp)).contains("{"))
+    }
+
+    @Test fun `Mit xfce4-terminal startet OpenCode darin`() {
+        val rootfs = Files.createTempDirectory("kali").toFile()
+        try {
+            File(rootfs, "usr/bin").mkdirs()
+            File(rootfs, "usr/bin/xfce4-terminal").createNewFile()
+            assertTrue(TerminalApp.OpenCode.desktopApp(rootfs).command.startsWith("xfce4-terminal -x bash -lc '"))
+        } finally {
+            rootfs.deleteRecursively()
+        }
+    }
 }

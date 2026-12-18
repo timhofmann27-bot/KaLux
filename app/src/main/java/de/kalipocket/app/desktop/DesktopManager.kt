@@ -44,8 +44,8 @@ class DesktopManager(
         private set
     val isActive: Boolean get() = state == DesktopState.Starting || state == DesktopState.Running
 
-    /** Wird nach jedem neuen Bild aufgerufen, im Lese-Thread. */
-    @Volatile private var onFrame: (() -> Unit)? = null
+    /** Ansichten (Handy, Monitor), die nach jedem neuen Bild neu zeichnen. Aufruf im Lese-Thread. */
+    private val frameListeners = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
 
     private val main = Handler(Looper.getMainLooper())
     private var session: Session? = null
@@ -73,11 +73,18 @@ class DesktopManager(
 
     /** Zeigt das Bild ab jetzt über [callback] an. Ohne Ansicht ruht die Übertragung. */
     fun attach(callback: () -> Unit) {
-        onFrame = callback
+        frameListeners += callback
         session?.send { it.requestUpdate(incremental = true) }
     }
 
-    fun detach(callback: () -> Unit) { if (onFrame === callback) onFrame = null }
+    fun detach(callback: () -> Unit) { frameListeners -= callback }
+
+    /** Größe des Desktops in Bildpunkten, 0 vor dem ersten Bild. */
+    fun size(): Pair<Int, Int> {
+        var result = 0 to 0
+        withBitmap { result = it.width to it.height }
+        return result
+    }
 
     /** Führt [block] mit dem aktuellen Bild aus. Es ändert sich währenddessen nicht. */
     fun withBitmap(block: (Bitmap) -> Unit) { session?.withBitmap(block) }
@@ -100,10 +107,10 @@ class DesktopManager(
     }
 
     /**
-     * Holt das nächste Fenster nach vorn. Alt+Tab taugt dafür nicht: Openbox verpasst
-     * das schnelle Loslassen von Alt und bleibt dann in der Fensterauswahl hängen.
+     * Holt das nächste Fenster nach vorn. Alt+Tab taugt dafür nicht: Die Fensterverwaltung
+     * verpasst das schnelle Loslassen von Alt und bleibt dann in der Fensterauswahl hängen.
      */
-    fun nextWindow() = tapKey(Keysyms.F1 + 11, listOf(Keysyms.SUPER))
+    fun nextWindow() { session?.launch(NEXT_WINDOW) }
 
     /** Ein laufender Desktop: proot-Prozess, Verbindung und Bild. */
     private inner class Session : RfbListener {
@@ -171,7 +178,7 @@ class DesktopManager(
 
         fun close() {
             closed = true
-            onFrame?.invoke()
+            frameListeners.forEach { it() }
             sender.shutdown()
             thread(name = "kali-desktop-stop") {
                 synchronized(lock) {
@@ -239,8 +246,8 @@ class DesktopManager(
         }
 
         override fun onFrame() {
-            val callback = this@DesktopManager.onFrame ?: return
-            callback()
+            if (frameListeners.isEmpty()) return
+            frameListeners.forEach { it() }
             send { it.requestUpdate(incremental = true) }
         }
 
@@ -253,20 +260,62 @@ class DesktopManager(
     }
 
     companion object {
-        /** Pakete, die der Desktop in Kali braucht. */
-        val PACKAGES = listOf("tigervnc-standalone-server", "openbox", "xterm", "dbus-x11", "fonts-dejavu-core")
+        /**
+         * Pakete für den vollwertigen XFCE-Desktop, wie ihn Kali selbst mitbringt, dazu
+         * Dateimanager (Thunar, steckt in xfce4), Texteditor und Firefox.
+         */
+        val PACKAGES = listOf(
+            "tigervnc-standalone-server", "dbus-x11", "fonts-dejavu-core",
+            "xfce4", "xfce4-terminal", "mousepad", "kali-themes", "adwaita-icon-theme",
+            "wmctrl", "x11-utils", "firefox-esr",
+            // Kalis Standardleiste braucht diese Plugins, sonst bleibt sie leer und meldet Fehler.
+            "xfce4-whiskermenu-plugin", "xfce4-cpugraph-plugin", "xfce4-genmon-plugin",
+            "xfce4-notifyd", "xfce4-power-manager-plugins",
+        )
 
         private const val START_TIMEOUT_MS = 30_000
         private const val SOCKET = "tmp/.kalipocket-desktop.sock"
         private const val LOG = "tmp/kalipocket-desktop.log"
 
+        /** Aktiviert das Fenster nach dem gerade aktiven, Leiste und Hintergrund ausgenommen. */
+        private const val NEXT_WINDOW =
+            "a=\$((\$(xprop -root _NET_ACTIVE_WINDOW | awk '{print \$5}' | tr -d ,))); f=; n=; hit=; " +
+                "for w in \$(wmctrl -l | awk '\$2 != -1 {print \$1}'); do [ -z \"\$f\" ] && f=\$w; " +
+                "if [ -n \"\$hit\" ]; then n=\$w; break; fi; [ \$((w)) -eq \$a ] && hit=1; done; " +
+                "[ -n \"\${n:-\$f}\" ] && wmctrl -i -a \"\${n:-\$f}\""
+
         /**
-         * Startet Server und Fensterverwaltung und führt danach jede Zeile der
-         * Eingabe als Programm aus. Ohne MIT-SHM, weil proot gemeinsamen Speicher
-         * nicht zwischen Terminal und Desktop teilt.
+         * Startet Server und XFCE und führt danach jede Zeile der Eingabe als Programm aus.
+         * Ohne MIT-SHM, weil proot gemeinsamen Speicher nicht zwischen Terminal und Desktop teilt.
+         * Beim ersten Start bekommt XFCE die Standardleiste (sonst fragt es nach), den Kali-Look
+         * und keine Fenstereffekte, weil es keine Grafikbeschleunigung gibt.
          */
         private val SCRIPT = """
-            export XDG_RUNTIME_DIR=/tmp/runtime-root
+            export XDG_RUNTIME_DIR=/tmp/runtime-root XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce
+            # Kalis Bildbibliothek (gdk-pixbuf mit glycin) startet jeden Bildlader in einer bwrap-Sandbox.
+            # Unter proot geht bwrap nicht, glycin merkt das nicht, und Leiste, Dateimanager und
+            # Hintergrund stürzen ab: Der Desktop bleibt schwarz. Der Ersatz in /usr/local/bin steht im
+            # PATH vorn, startet das Programm ohne Sandbox und übersteht Updates von bubblewrap.
+            if ! /usr/bin/bwrap --ro-bind / / true 2>/dev/null; then
+                mkdir -p /usr/local/bin
+                cat > /usr/local/bin/bwrap <<'EOF'
+            #!/bin/sh
+            # KaLux: bwrap geht unter proot nicht. Startet das Programm ohne Sandbox.
+            while [ ${'$'}# -gt 0 ]; do
+                case "${'$'}1" in
+                    --) shift; break ;;
+                    --setenv) export "${'$'}2=${'$'}3"; shift 3 ;;
+                    --unsetenv|--chdir|--dev|--proc|--tmpfs|--dir|--seccomp|--add-seccomp-fd|--info-fd|--json-status-fd|--block-fd|--sync-fd|--userns|--userns2|--pidns|--uid|--gid|--hostname|--perms|--size|--remount-ro|--exec-label|--file-label|--cap-add|--cap-drop|--lock-file|--args) shift 2 ;;
+                    --bind|--bind-try|--ro-bind|--ro-bind-try|--dev-bind|--dev-bind-try|--symlink|--chmod|--file|--bind-data|--ro-bind-data|--bind-fd|--ro-bind-fd) shift 3 ;;
+                    --clearenv) shift ;;
+                    --*) shift ;;
+                    *) break ;;
+                esac
+            done
+            exec "${'$'}@"
+            EOF
+                chmod 755 /usr/local/bin/bwrap
+            fi
             mkdir -p -m 700 "${'$'}XDG_RUNTIME_DIR"
             mkdir -p -m 1777 /tmp/.X11-unix
             number="${'$'}{DISPLAY#:}"
@@ -280,12 +329,30 @@ class DesktopManager(
                 sleep 0.1
             done
             eval "${'$'}(dbus-launch --sh-syntax)"
-            sed -e 's|</applications>|<application type="normal"><maximized>yes</maximized></application></applications>|' \
-                -e 's|</keyboard>|<keybind key="W-F12"><action name="NextWindow"><interactive>no</interactive><dialog>none</dialog><linear>yes</linear></action></keybind></keyboard>|' \
-                /etc/xdg/openbox/rc.xml > /tmp/kalipocket-openbox.xml
-            openbox --config-file /tmp/kalipocket-openbox.xml </dev/null &
+            q() { xfconf-query -c "${'$'}1" -p "${'$'}2" -n -t "${'$'}3" -s "${'$'}4" 2>/dev/null; }
+            conf="${'$'}HOME/.config/xfce4/xfconf/xfce-perchannel-xml"
+            mkdir -p "${'$'}conf"
+            [ -f "${'$'}conf/xfce4-panel.xml" ] || cp /etc/xdg/xfce4/panel/default.xml "${'$'}conf/xfce4-panel.xml"
+            q xfwm4 /general/use_compositing bool false
+            q xfce4-session /general/SaveOnExit bool false
+            if [ ! -e "${'$'}HOME/.config/kalux-desktop-look" ]; then
+                if [ -d /usr/share/themes/Kali-Dark ]; then
+                    q xsettings /Net/ThemeName string Kali-Dark
+                    q xfwm4 /general/theme string Kali-Dark
+                fi
+                for icons in Flat-Remix-Blue-Dark Adwaita; do
+                    [ -d "/usr/share/icons/${'$'}icons" ] && { q xsettings /Net/IconThemeName string "${'$'}icons"; break; }
+                done
+                for image in /usr/share/backgrounds/kali-16x9/default /usr/share/backgrounds/kali/*; do
+                    [ -f "${'$'}image" ] || continue
+                    q xfce4-desktop /backdrop/screen0/monitorVNC-0/workspace0/last-image string "${'$'}image"
+                    break
+                done
+                touch "${'$'}HOME/.config/kalux-desktop-look"
+            fi
+            xfce4-session </dev/null &
             while IFS= read -r line; do
-                # script gibt dem Programm ein Pseudo-Terminal, ohne das xterm nicht startet
+                # script gibt dem Programm ein Pseudo-Terminal, ohne das manche Terminalprogramme nicht starten
                 setsid script -qec "${'$'}line" /dev/null </dev/null &
             done
         """.trimIndent()
