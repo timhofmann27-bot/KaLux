@@ -111,6 +111,9 @@
 #    ifndef PTRACE_LISTEN
 #        define PTRACE_LISTEN		0x4208
 #    endif
+#    ifndef PTRACE_GETSIGMASK
+#        define PTRACE_GETSIGMASK	0x420a
+#    endif
 #    ifndef PTRACE_O_TRACESYSGOOD
 #        define PTRACE_O_TRACESYSGOOD	0x00000001
 #    endif
@@ -134,6 +137,9 @@
 #    endif
 #    ifndef PTRACE_O_TRACESECCOMP
 #        define PTRACE_O_TRACESECCOMP	0x00000080
+#    endif
+#    ifndef PTRACE_O_EXITKILL
+#        define PTRACE_O_EXITKILL	0x00100000
 #    endif
 #    ifndef PTRACE_EVENT_FORK
 #        define PTRACE_EVENT_FORK	1
@@ -164,6 +170,9 @@
 #        else
 #            error "unknown PTRACE_EVENT_SECCOMP value"
 #        endif
+#    endif
+#    ifndef PTRACE_EVENT_STOP
+#        define PTRACE_EVENT_STOP	128
 #    endif
 #    ifndef PTRACE_SET_SYSCALL
 #        define PTRACE_SET_SYSCALL	23
@@ -206,6 +215,9 @@
 #    endif
 #    ifndef PR_SET_NAME
 #        define PR_SET_NAME		15
+#    endif
+#    ifndef PR_SET_PTRACER
+#        define PR_SET_PTRACER		0x59616d61
 #    endif
 #    ifndef PR_SET_NO_NEW_PRIVS
 #        define PR_SET_NO_NEW_PRIVS	38

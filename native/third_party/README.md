@@ -6,13 +6,13 @@ und der komplette Quellcode im Quell-Tarball für F-Droid enthalten ist.
 
 | Ordner | Projekt | Version | Quelle | Lizenz |
 | --- | --- | --- | --- | --- |
-| `proot/` | Termux-proot | 5.1.107.105 | https://github.com/termux/proot/archive/refs/tags/v5.1.107.105.tar.gz | GPL-2.0-or-later (`COPYING`) |
+| `proot/` | Termux-proot | 5.1.107.106 | https://github.com/termux/proot/archive/refs/tags/v5.1.107.106.tar.gz | GPL-2.0-or-later (`COPYING`) |
 | `talloc/` | Samba talloc | 2.5.0 | https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz | LGPL-3.0-or-later (`LICENSE`) |
 | `libandroid-shmem/` | Termux libandroid-shmem | 0.7 | https://github.com/termux/libandroid-shmem/archive/refs/tags/v0.7.tar.gz | BSD-2-Clause (`LICENSE`) |
 
 Prüfsummen der Original-Tarballs (SHA-256):
 
-- proot: `48430ffaf43d5454912119b621046230f67fba538e914fdb8d993a9e986a585d`
+- proot: `ed415f801a68dd7eb552881b7b9b27414e6d30bf39ddbaa82037e44f4459806b`
 - talloc: `912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007`
 - libandroid-shmem: `1e5ff8459bc0a8c229dd8a94b27d119987e09ef3414331c2b5ebfff20b98e867`
 

@@ -13,7 +13,7 @@
 
 set -euo pipefail
 
-PROOT_VERSION=5.1.107.105
+PROOT_VERSION=5.1.107.106
 TALLOC_VERSION=2.5.0
 SHMEM_VERSION=0.7
 
@@ -110,8 +110,10 @@ echo "Baue proot $PROOT_VERSION ($abi)"
 # eigenen Aufruf, deshalb hier abschalten und unten getrennt bauen. proot selbst weiß
 # weiter über arch.h, dass es ihn gibt.
 sed -i '/^\$(eval \$(call define_from_arch.h,,HAS_LOADER_32BIT))$/d' "$src/vendor/proot/src/GNUmakefile"
-# In dieser Datei fehlt upstream ein #include, das der NDK-Compiler verlangt.
-sed -i '1a #include <string.h>' "$src/vendor/proot/src/extension/ashmem_memfd/ashmem_memfd.c"
+# In älteren Versionen fehlt upstream ein #include, das der NDK-Compiler verlangt
+# (ab 5.1.107.106 ist es drin).
+ashmem=$src/vendor/proot/src/extension/ashmem_memfd/ashmem_memfd.c
+grep -q '#include <string.h>' "$ashmem" || sed -i '1a #include <string.h>' "$ashmem"
 # GIT=false verhindert, dass die Version dieses Repos als proot-Version eingetragen wird.
 proot_make() {
     CPPFLAGS="-DARG_MAX=131072 -DVERSION=\\\"$PROOT_VERSION\\\" -I$sysroot/include" \
