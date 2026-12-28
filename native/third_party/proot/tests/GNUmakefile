@@ -111,6 +111,39 @@ check-test-7e1d4c2a.c: test-7e1d4c2a
 	$(call check_c,$<,$(PROOT) ./$<)
 	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
 
+check-test-2d84c6b1.c: test-2d84c6b1
+	$(call check_c,$<,$(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
+
+check-test-d7c3a91e.c: test-d7c3a91e
+	$(call check_c,$<,$(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
+
+check-test-3c7e5d10.c: test-3c7e5d10
+	$(call check_c,$<,$(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
+
+check-test-4d8f1c63.c: test-4d8f1c63
+	$(call check_c,$<,$(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
+
+check-test-a6d04f3e.c: test-a6d04f3e
+	$(call check_c,$<,$(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
+
+check-test-5b1e90c7.c: test-5b1e90c7
+	$(call check_c,$<,$(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
+
+check-test-6f0e3b9a.c: test-6f0e3b9a
+	$(call check_c,$<,$(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 $(PROOT) ./$<)
+
+# If PRoot fails to deliver signals, it may not even end this test.
+check-test-e5b91f38.c: test-e5b91f38
+	$(call check_c,$<,timeout -s KILL 60 $(PROOT) ./$<)
+	$(call check_c,$<,env PROOT_NO_SECCOMP=1 timeout -s KILL 60 $(PROOT) ./$<)
+
 # Without -0, chroot(2) is permitted to root only.
 check-test-4c9e2b17.c: test-4c9e2b17
 	$(call check_c,$<,$(PROOT) -0 -b /proc ./$< -0)
@@ -279,6 +312,27 @@ test-f6b33793: test-f6b33793.c
 
 test-7e1d4c2a: test-7e1d4c2a.c
 	$(Q)$(CC) $< -pthread -o $@ $(silently) || true
+
+test-2d84c6b1: test-2d84c6b1.c
+	$(Q)$(CC) $< -o $@ $(silently) || true
+
+test-3c7e5d10: test-3c7e5d10.c
+	$(Q)$(CC) $< -pthread -o $@ $(silently) || true
+
+test-4d8f1c63: test-4d8f1c63.c
+	$(Q)$(CC) $< -pthread -o $@ $(silently) || true
+
+test-a6d04f3e: test-a6d04f3e.c
+	$(Q)$(CC) $< -pthread -o $@ $(silently) || true
+
+test-5b1e90c7: test-5b1e90c7.c
+	$(Q)$(CC) $< -pthread -o $@ $(silently) || true
+
+test-6f0e3b9a: test-6f0e3b9a.c
+	$(Q)$(CC) $< -o $@ $(silently) || true
+
+test-d7c3a91e: test-d7c3a91e.c
+	$(Q)$(CC) $< -o $@ $(silently) || true
 
 test-4c9e2b17: test-4c9e2b17.c
 	$(Q)$(CC) $< -o $@ $(silently) || true
